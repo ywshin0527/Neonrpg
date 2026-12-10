@@ -280,8 +280,14 @@
         case 'up': this.buyUpgrade(id, 1); break;
         case 'up10': this.buyUpgrade(id, 10); break;
         case 'reset':
-          if (confirm('모든 진행 상황이 삭제됩니다. 정말 초기화할까요?')) { NR.Save.reset(); this.applySettings(); this.selW = null; this.renderHangar(); this.toast('데이터가 초기화되었습니다.'); }
+          this.openModal(`<h2 class="m-title lose">데이터 초기화</h2>
+            <div class="m-sub">모든 진행 상황(크레딧, 무기 강화, 스테이지)이 삭제됩니다.<br>정말 초기화할까요?</div>
+            <div class="m-btns"><button class="btn danger big" data-act="resetYes">초기화</button><button class="btn" data-act="closeModal">취소</button></div>`);
           break;
+        case 'resetYes':
+          NR.Save.reset(); this.applySettings(); this.selW = null; this.closeModal(); this.renderHangar(); this.toast('데이터가 초기화되었습니다.');
+          break;
+        case 'closeModal': this.closeModal(); break;
         case 'resume': this.togglePause(); break;
         case 'retreat': this.cancelAuto(); this.g.end(false, true); break;
         case 'hangar': SFX('click'); this.showHangar(); break;
