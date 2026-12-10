@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>NEON RPG</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="vignette"></div>
+<div id="dmgflash"></div>
+
+<!-- ============ HUD ============ -->
+<div id="hud" class="hidden">
+  <div class="hud-top">
+    <div class="hud-panel hud-player">
+      <div class="hud-row"><span class="lv">LV <b id="hLv">1</b></span><span class="hp-txt" id="hHpT">100 / 100</span></div>
+      <div class="bar bar-hp"><i id="hHp"></i></div>
+      <div class="bar bar-xp"><i id="hXp"></i></div>
+    </div>
+    <div class="hud-panel hud-stage">
+      <div class="stage-name" id="hStage">STAGE 1</div>
+      <div class="bar bar-prog"><i id="hProg"></i></div>
+      <div class="prog-txt" id="hProgT">0 / 40</div>
+    </div>
+    <div class="hud-panel hud-loot">
+      <div><span class="ico-cr">◆</span> <b id="hCr">0</b></div>
+      <div><span class="ico-core">✦</span> <b id="hCore">0</b></div>
+      <button id="btnPause" class="icon-btn" title="일시정지 (Esc)">❚❚</button>
+    </div>
+  </div>
+  <div id="bossbar" class="hidden">
+    <div class="boss-name" id="bName">BOSS</div>
+    <div class="bar bar-boss"><i id="bHpLag"></i><i id="bHp"></i></div>
+  </div>
+  <div class="hud-bottom">
+    <div class="weapon-tag" id="hWeapon">PULSE +0</div>
+    <div class="skills">
+      <div class="skill" id="skDash"><div class="sk-fill"></div><span>DASH</span><small>Space</small></div>
+      <div class="skill od" id="skOd"><div class="sk-fill"></div><span>OVERDRIVE</span><small>E</small></div>
+    </div>
+  </div>
+  <div id="banner"><div class="b-main"></div><div class="b-sub"></div></div>
+</div>
+
+<!-- touch controls -->
+<div id="touch-ui">
+  <div id="joy"><div id="joyKnob"></div></div>
+  <button id="tDash" class="t-btn">DASH</button>
+  <button id="tOd" class="t-btn od">OD</button>
+</div>
+
+<!-- ============ TITLE ============ -->
+<div id="scr-title" class="screen">
+  <div class="title-wrap">
+    <div class="logo"><span class="l1">NEON</span><span class="l2">RPG</span></div>
+    <div class="tagline">끝없는 그리드 위의 사냥 · 강화 · 보스</div>
+    <button class="btn big primary" id="btnStart">게임 시작</button>
+    <div class="controls-help">
+      <div><kbd>WASD</kbd> 이동</div>
+      <div><kbd>마우스</kbd> 조준·사격 (자동 조준 기본)</div>
+      <div><kbd>Space</kbd> 대시</div>
+      <div><kbd>E</kbd> 오버드라이브</div>
+      <div><kbd>Esc</kbd> 일시정지</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ HANGAR ============ -->
+<div id="scr-hangar" class="screen hidden">
+  <div class="hangar">
+    <header class="h-top">
+      <div class="h-brand">NEON<b>RPG</b></div>
+      <div class="h-res">
+        <div class="res"><span class="ico-cr">◆</span><b id="rCr">0</b><small>크레딧</small></div>
+        <div class="res"><span class="ico-core">✦</span><b id="rCore">0</b><small>코어</small></div>
+        <div class="res lvres"><span>LV</span><b id="rLv">1</b><div class="mini-xp"><i id="rXp"></i></div></div>
+        <div class="res power"><span>전투력</span><b id="rPow">0</b></div>
+      </div>
+    </header>
+    <nav class="h-tabs">
+      <button data-tab="stage" class="active">출격</button>
+      <button data-tab="weapon">무기고</button>
+      <button data-tab="upgrade">업그레이드</button>
+      <button data-tab="record">기록·설정</button>
+    </nav>
+    <main class="h-body" id="hBody"></main>
+  </div>
+</div>
+
+<!-- ============ MODAL ============ -->
+<div id="modal" class="hidden"><div class="modal-card" id="modalCard"></div></div>
+<div id="toasts"></div>
+
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/data.js"></script>
+<script src="js/save.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/bosses.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
