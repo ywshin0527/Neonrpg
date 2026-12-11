@@ -54,7 +54,7 @@ kbd{font:13px Jua,sans-serif;background:rgba(255,255,255,.18);border-radius:6px;
 #mini{width:150px;height:150px;border-radius:50%;display:block;border:2px solid rgba(255,255,255,.25)}
 #zone{font:14px Jua,sans-serif;margin-top:5px}
 #safe{font:12px Jua,sans-serif;color:#7ff0ff;display:none}
-#quest{position:absolute;right:12px;top:212px;width:220px;padding:10px 12px;font-size:13px}
+#quest{position:absolute;right:12px;top:250px;width:220px;padding:10px 12px;font-size:13px}
 #quest h4{font:14px Jua,sans-serif;color:var(--gold);margin-bottom:3px}
 #boss{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(520px,60vw);text-align:center}
 #boss .nm{font:18px Jua,sans-serif;text-shadow:0 2px 0 #000,0 0 10px #f00}
@@ -142,8 +142,27 @@ body.touch #quest{display:none}
 .chk input{width:20px;height:20px;accent-color:var(--gold)}
 #bigmap{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;background:rgba(5,8,20,.7)}
 #bigmap canvas{width:min(86vmin,640px);height:min(86vmin,640px);border-radius:18px;border:3px solid rgba(255,255,255,.25)}
-@media (max-height:500px){#me .jobn{font-size:15px}#me .bar{height:13px;margin-top:4px}#me .bar span{font-size:11px;line-height:13px}#gold{font-size:13px;margin-top:5px}#ztitle b{font-size:30px}#ztitle{top:14%}#boss{top:8px;width:46vw}}
+@media (max-height:500px){body.touch #tbtn{flex-direction:column;bottom:12px;right:248px;gap:6px}body.touch #tbtn button{height:40px}body.touch #prompt{bottom:12px;left:42%}body.touch #mini{width:84px;height:84px}#me .jobn{font-size:15px}#me .bar{height:13px;margin-top:4px}#me .bar span{font-size:11px;line-height:13px}#gold{font-size:13px;margin-top:5px}#ztitle b{font-size:30px}#ztitle{top:14%}#boss{top:8px;width:46vw}}
 @media (max-width:640px){#quest{display:none}#mini{width:110px;height:110px}.sk{width:48px;height:48px;font-size:22px}.sk.big{width:58px;height:58px}#boss{top:70px;width:70vw}}
+#petB{margin-top:6px;font:14px Jua,sans-serif;display:none}
+#opts{display:flex;gap:6px;justify-content:center;margin-top:6px}
+#opts button{font:12px Jua,sans-serif;border:0;border-radius:8px;padding:4px 8px;min-height:28px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+body.touch .sk[data-s=v]{display:none}
+.gacha{display:flex;align-items:center;gap:14px;background:radial-gradient(circle at 20% 50%,rgba(255,210,63,.18),rgba(255,255,255,.05) 60%);border-radius:14px;padding:12px;margin-bottom:10px;flex-wrap:wrap}
+.egg{font-size:58px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.egg.shake{animation:egg .9s}
+@keyframes egg{0%,100%{transform:none}10%,30%,50%,70%{transform:rotate(-14deg) scale(1.05)}20%,40%,60%,80%{transform:rotate(14deg) scale(1.1)}90%{transform:scale(1.5);opacity:.2}}
+.gres{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
+.gr{width:86px;text-align:center;border-radius:12px;padding:8px 4px;background:rgba(255,255,255,.08);border:2px solid var(--rc);box-shadow:0 0 16px -2px var(--rc);animation:pop .45s backwards;font-size:12px}
+.gr .pi{font-size:34px}.gr b{display:block;font:12px Jua,sans-serif}.gr .nw{color:var(--gold);font:11px Jua,sans-serif}
+@keyframes pop{0%{transform:scale(0) rotate(-20deg);opacity:0}70%{transform:scale(1.15)}100%{transform:none;opacity:1}}
+.petgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pc{border-radius:14px;padding:10px;background:rgba(255,255,255,.07);border:2px solid var(--rc);display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.pc.lock{opacity:.45;border-style:dashed}
+.pc .pi{font-size:30px}.pc b{font:16px Jua,sans-serif}.pc .rr{font:12px Jua,sans-serif;color:var(--rc)}.pc .pb{font-size:12px;color:var(--dim)}
+.pc .btn{margin-top:4px;min-height:36px;padding:6px 12px;font-size:15px}
+.pc.on{box-shadow:0 0 0 2px var(--gold) inset,0 0 18px -4px var(--gold)}
+.rates{font-size:12px;color:var(--dim);width:100%}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 </style>
 </head>
@@ -173,8 +192,9 @@ body.touch #quest{display:none}
     <div class="bar" id="hpB"><i></i><span></span></div>
     <div class="bar" id="mpB"><i></i><span></span></div>
     <div id="gold"><span>🪙 <b id="gN">0</b></span><span title="무기 / 조끼 강화">⚒️ <b id="eqN" style="color:#c9a0ff">+0</b></span><span>❤️ <b id="hpP">0</b></span><span>💙 <b id="mpP">0</b></span></div>
+    <div id="petB"></div>
   </div>
-  <div id="mapbox" class="pan pe"><canvas id="mini" width="300" height="300" title="지도 (M)"></canvas><div id="zone">마을</div><div id="safe">🛡️ 안전 지대</div></div>
+  <div id="mapbox" class="pan pe"><canvas id="mini" width="300" height="300" title="지도 (M)"></canvas><div id="zone">마을</div><div id="safe">🛡️ 안전 지대</div><div id="opts"><button id="bSnd" title="소리 켜기/끄기">🔊</button><button id="bGfx" title="그래픽 품질">✨ 고화질</button></div></div>
   <div id="quest" class="pan"><h4>📜 퀘스트</h4><div id="qT"></div><div id="qP" style="color:var(--gold)"></div></div>
   <div id="boss" class="hide"><div class="nm" id="bN"></div><div class="bar"><i></i><span></span></div></div>
   <div id="ztitle"><b></b><span></span></div>
@@ -185,7 +205,7 @@ body.touch #quest{display:none}
   <div id="xpB"><i></i></div>
   <div id="touch">
     <div id="joy"><div id="knob"></div></div>
-    <div id="tbtn"><button data-t="jump">점프</button><button data-t="dash">대시</button><button data-t="recall">귀환</button></div>
+    <div id="tbtn"><button data-t="jump">점프</button><button data-t="dash">대시</button><button data-t="recall">귀환</button><button data-t="ride">탈것</button></div>
   </div>
 </div>
 <div id="hit"></div>
@@ -194,8 +214,10 @@ body.touch #quest{display:none}
 <div id="bigmap" class="hide"><canvas id="big" width="800" height="800"></canvas></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/post.js"></script>
 <script src="js/world.js"></script>
 <script src="js/models.js"></script>
+<script src="js/pets.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

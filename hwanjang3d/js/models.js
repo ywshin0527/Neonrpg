@@ -48,6 +48,7 @@
       add(head, new T.SphereGeometry(0.022, 6, 4), mat(0xffffff), 0.15 * s + 0.02, 0.06, 0.425);
       add(head, new T.SphereGeometry(0.06, 8, 6), mat(0xff9e9e, { transparent: true, opacity: 0.55 }), 0.25 * s, -0.08, 0.33);
     }
+    add(head, new T.TorusGeometry(0.07, 0.018, 6, 12, Math.PI), M.eye, 0, -0.14, 0.385, 0, 0, Math.PI);
     if (o.hair !== null) add(head, new T.SphereGeometry(0.445, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), new T.MeshStandardMaterial({ color: M.hair.color, roughness: 0.8 }), 0, 0.03, -0.03, -0.15);
     const H = { root, body, legs, arms, head, M, cape: null };
     if (o.hat) G.addHat(H, o.hat, o.hatColor);

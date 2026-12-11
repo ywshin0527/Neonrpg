@@ -41,7 +41,7 @@
     { id: 'plains', name: '햇살 초원', ang: Math.PI / 2, min: 1, max: 12, c1: 0x6fbf45, c2: 0x9bd35a, kinds: ['slime', 'rabbit', 'boar'], boss: 'kingslime', map: '#7cc84f' },
     { id: 'forest', name: '버섯 숲', ang: 0, min: 10, max: 22, c1: 0x2f6e35, c2: 0x4a6b3a, kinds: ['mushroom', 'wolf', 'goblin'], boss: 'treant', map: '#2f7a3a' },
     { id: 'desert', name: '모래 사막', ang: -Math.PI / 2, min: 20, max: 32, c1: 0xe3c584, c2: 0xd2a35f, kinds: ['scorpion', 'skeleton', 'golem'], boss: 'pharaoh', map: '#e0bf7a' },
-    { id: 'snow', name: '얼음 설원', ang: Math.PI, min: 30, max: 45, c1: 0xeef4fb, c2: 0xc9daf0, kinds: ['snowman', 'yeti', 'icespirit'], boss: 'dragon', map: '#e6eef8' },
+    { id: 'snow', name: '얼음 설원', ang: Math.PI, min: 30, max: 45, c1: 0xdde7f2, c2: 0xbccde4, kinds: ['snowman', 'yeti', 'icespirit'], boss: 'dragon', map: '#e6eef8' },
   ];
   G.BIOMES.forEach((b) => { b.lc1 = G.C(b.c1); b.lc2 = G.C(b.c2); });
 
@@ -109,7 +109,7 @@
     mix(SNOWC, smooth(20, 30, h) * (1 - smooth(0.5, 0.7, slope) * 0.5));
     out[0] = r; out[1] = g; out[2] = b;
   }
-  const SAND = G.C(0xd9c48f), DIRT = G.C(0x9a7550), ROCK = G.C(0x7b7670), SNOWC = G.C(0xf4f8ff);
+  const SAND = G.C(0xd9c48f), DIRT = G.C(0x9a7550), ROCK = G.C(0x7b7670), SNOWC = G.C(0xe2eaf5);
   G.colorAt = colorAt;
 
   /* ---------- 지형 메시 + 높이 조회 ---------- */
@@ -213,6 +213,8 @@
   G.buildNature = function (scene) {
     const R = G.rng(1234);
     const vc = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, flatShading: true });
+    G.natureMat = vc;
+    const rockMat = vc.clone();
     const TYPES = {
       oak: G.merge([
         { g: new T.CylinderGeometry(0.28, 0.4, 2.4, 6), m: M4(0, 1.2, 0), c: 0x7a5232 },
@@ -259,7 +261,7 @@
     const MAX = { oak: 700, pine: 1300, snowpine: 900, mush: 260, cactus: 320, rock: 900, grass: 5000, flower: 1400 };
     const IM = {};
     for (const k in TYPES) {
-      const im = new T.InstancedMesh(TYPES[k], vc, MAX[k]);
+      const im = new T.InstancedMesh(TYPES[k], k === 'rock' ? rockMat : vc, MAX[k]);
       im.castShadow = k !== 'grass' && k !== 'flower';
       im.frustumCulled = false;
       im.receiveShadow = true;
@@ -336,7 +338,7 @@
     const sky = new T.Mesh(new T.SphereGeometry(1100, 32, 16), mat);
     scene.add(sky);
     G.sky = sky;
-    const cm = new T.MeshLambertMaterial({ color: 0xffffff, emissive: new T.Color(0x9fb6cc), flatShading: true, fog: false });
+    const cm = new T.MeshLambertMaterial({ color: 0xffffff, emissive: new T.Color(0x9fb6cc), fog: false });
     const R = G.rng(77);
     G.clouds = new T.Group();
     for (let i = 0; i < 28; i++) {
@@ -434,7 +436,7 @@
       mh.castShadow = mh.receiveShadow = true;
       town.add(mh);
       for (const s of [-1, 1]) {
-        const wdw = new T.Mesh(new T.BoxGeometry(1, 1, 0.15), new T.MeshStandardMaterial({ color: G.C(0xffd98a), emissive: G.C(0xffb347), emissiveIntensity: 0.9 }));
+        const wdw = new T.Mesh(new T.BoxGeometry(1, 1, 0.15), new T.MeshStandardMaterial({ color: G.C(0xffd98a), emissive: G.C(0xffc060), emissiveIntensity: 1.7 }));
         wdw.position.set(s * 1.9, 2.4, 2.53);
         mh.add(wdw);
       }
@@ -452,7 +454,7 @@
     const fw = new T.Mesh(new T.CircleGeometry(4.1, 32), new T.MeshPhongMaterial({ color: G.C(0x4fc3f7), emissive: G.C(0x0a4a7a), shininess: 100, transparent: true, opacity: 0.85 }));
     fw.rotation.x = -Math.PI / 2; fw.position.y = 0.85;
     town.add(fw);
-    const crystal = new T.Mesh(new T.OctahedronGeometry(0.8, 0), new T.MeshStandardMaterial({ color: G.C(0x9ff7ff), emissive: G.C(0x2ee6ff), emissiveIntensity: 1.2, roughness: 0.2, flatShading: true }));
+    const crystal = new T.Mesh(new T.OctahedronGeometry(0.8, 0), new T.MeshStandardMaterial({ color: G.C(0x9ff7ff), emissive: G.C(0x2ee6ff), emissiveIntensity: 2.2, roughness: 0.2, flatShading: true }));
     crystal.position.y = 4.4;
     town.add(crystal);
     G.crystal = crystal;
@@ -470,7 +472,7 @@
       ]), new T.MeshStandardMaterial({ vertexColors: true, flatShading: true }));
       post.position.set(x, 0, z); post.castShadow = true;
       town.add(post);
-      const bulb = new T.Mesh(new T.SphereGeometry(0.3, 10, 8), new T.MeshStandardMaterial({ color: G.C(0xfff1c2), emissive: G.C(0xffc860), emissiveIntensity: 1.4 }));
+      const bulb = new T.Mesh(new T.SphereGeometry(0.3, 10, 8), new T.MeshStandardMaterial({ color: G.C(0xfff1c2), emissive: G.C(0xffc860), emissiveIntensity: 2.4 }));
       bulb.position.set(x, 3.95, z);
       town.add(bulb);
       G.addCollider(x, z, 0.4);
