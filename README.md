@@ -53,3 +53,21 @@ A funny idle clicker RPG in a single file. Open `hwanjang/index.html`.
 - Every 10 kills a boss appears with a 30-second timer. Losing sends you back to farming.
 - Sword enhancement: from +10 a failure drops a level and can shatter the sword back to +0 (protection scrolls prevent it).
 - Pet gacha (N/R/SR/SSR/UR), rebirth stones for permanent bonuses, offline gold.
+
+---
+
+# 환장 RPG 3D (`hwanjang3d/`)
+A third-person 3D action RPG built with three.js (r128 from cdnjs). Open `hwanjang3d/index.html`.
+- An 800×800 open world: a walled town in the middle (safe zone, no monsters, fast regen) and four regions around it: 햇살 초원 (Lv1–12), 버섯 숲 (Lv10–22), 모래 사막 (Lv20–32), 얼음 설원 (Lv30–45).
+- Around 170 monster camps with 12 funny monster types, plus 4 field bosses with telegraphed patterns (jump, circles, bullet rings, charges, breath) and an enrage phase. Bosses respawn every 2 minutes.
+- Job instructor NPC: novice, then warrior / archer / mage at Lv10, then two advanced jobs each at Lv30 (berserker, paladin, ranger, sniper, archmage, elementalist). Each job has its own weapon, look and Q/E/R/F skills.
+- Blacksmith: weapon and vest enhancement up to +30. From +10 a failure can break the item back to +0 unless a protection scroll is used. Shop: potions and scrolls. Village chief: a chain of quests.
+- Controls: WASD to move, drag to turn the camera, click to attack, Q/E/R/F skills, Space jump, Shift dash, 1/2 potions, G talk, T return to town, M map. Touch: joystick, buttons and camera drag.
+- Progress saves to localStorage.
+
+```
+hwanjang3d/index.html   UI, HUD, styles
+hwanjang3d/js/world.js  terrain, biomes, nature instancing, sky, town, boss altars, collisions
+hwanjang3d/js/models.js characters, weapons, monster models and animation, effects
+hwanjang3d/js/game.js   game logic: player, jobs, skills, monster/boss AI, NPCs, quests, HUD, input
+```
