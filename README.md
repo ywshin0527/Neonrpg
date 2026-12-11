@@ -44,3 +44,12 @@ js/game.js     game engine (player, enemies, projectiles, loot, rendering)
 js/ui.js       title, hangar, enhancement, HUD, modals
 js/main.js     bootstrap
 ```
+
+---
+
+# 환장 RPG (`hwanjang/`)
+A funny idle clicker RPG in a single file. Open `hwanjang/index.html`.
+- A knight auto-fights silly monsters; tap the battle screen for extra damage and combos.
+- Every 10 kills a boss appears with a 30-second timer. Losing sends you back to farming.
+- Sword enhancement: from +10 a failure drops a level and can shatter the sword back to +0 (protection scrolls prevent it).
+- Pet gacha (N/R/SR/SSR/UR), rebirth stones for permanent bonuses, offline gold.
