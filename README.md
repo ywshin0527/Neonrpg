@@ -76,3 +76,19 @@ hwanjang3d/js/pets.js   pet and mount data, models and animation
 hwanjang3d/js/post.js   three.js r128 postprocessing (bloom), copied from the three npm package (MIT)
 hwanjang3d/js/game.js   game logic: player, jobs, skills, monster/boss AI, NPCs, quests, HUD, input
 ```
+
+---
+
+# 네온 RPG — WebGPU (`neonrpg3d/`)
+The 3D RPG above rebuilt on the three.js WebGPU renderer (r187, loaded from jsdelivr with unpkg as a fallback). Open `neonrpg3d/index.html`. Gameplay and saves are the same, but the save key is separate (`neonrpg3d.v1`).
+- Rendering uses `WebGPURenderer`. Browsers without WebGPU fall back to its WebGL2 backend automatically, and the title screen shows which backend is in use. Add `?gl` to the URL to force WebGL2. If the GPU device is lost, the game saves and reopens in WebGL2.
+- All custom shaders are written in TSL (three.js node shaders), which compile to WGSL on WebGPU and GLSL on WebGL2:
+  - sky with sun and horizon glow
+  - safe-zone barrier
+  - wind on instanced grass and trees
+- Region particles are GPU-driven. Thousands of fireflies, snowflakes, sand grains and pollen are positioned in the vertex shader from instance index and time, with no per-frame CPU updates.
+- Post-processing runs through `RenderPipeline`: an MSAA scene pass, a bloom node and a light vignette.
+- Files:
+  - `js/boot.js`: loads three.webgpu.js, then the game scripts.
+  - `js/bloom.js`: the r187 BloomNode, adapted to use the global THREE (MIT).
+  - The other files are the game itself.
