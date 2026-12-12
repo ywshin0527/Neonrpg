@@ -56,6 +56,7 @@
         case 'fail': this.tone(300, 0.35, 'sawtooth', 0.22, 0.5); break;
         case 'break': this.noise(0.7, 0.5, 900); this.tone(200, 0.6, 'sawtooth', 0.3, 0.2); break;
         case 'die': this.tone(300, 0.25, 'square', 0.15, 0.3); break;
+        case 'roar': this.noise(1.5, 0.5, 380); this.tone(78, 1.4, 'sawtooth', 0.32, 0.45); this.tone(58, 1.6, 'square', 0.18, 0.6, 0.1); this.tone(150, 0.9, 'sawtooth', 0.12, 0.4, 0.05); break;
         case 'boss': [110, 104, 98].forEach((f, i) => this.tone(f, 0.5, 'sawtooth', 0.3, 1, i * 0.35)); break;
         case 'jump': this.tone(300, 0.12, 'sine', 0.15, 2); break;
         case 'dash': this.noise(0.18, 0.2, 2200); break;
@@ -117,10 +118,10 @@
     icespirit: { n: '와이파이 끊긴 얼음 정령', hp: 1, dmg: 1.2, spd: 3, r: 0.9, rng: 15, ranged: 0x7fe0ff, say: ['신호 없음…', '비번 뭐야?'] },
   };
   const BOSS = {
-    kingslime: { n: '급식실 킹슬라임', lv: 14, r: 3.4, spd: 3.4, pats: ['jump', 'circles', 'summon', 'ring'], minion: 'slime', say: ['오늘 반찬은 너다!', '잔반 남기지 마라!'] },
-    treant: { n: '잔소리 나무정령', lv: 26, r: 2.8, spd: 2.6, pats: ['slam', 'circles', 'ring', 'summon'], minion: 'mushroom', say: ['방 청소 했니?', '일찍 자라!!'] },
-    pharaoh: { n: '시험지 파라오', lv: 36, r: 2.8, spd: 3.2, pats: ['charge', 'ring', 'circles', 'slam'], say: ['쪽지 시험이다!', '답안지 제출!'] },
-    dragon: { n: '월요일의 서리 드래곤', lv: 48, r: 4.2, spd: 4, pats: ['breath', 'circles', 'ring', 'charge'], say: ['월요일이다아아!', '알람 맞춰라!'] },
+    kingslime: { n: '맹독의 폭군 킹슬라임', ep: '모든 것을 녹이는 독의 왕', rage: '전부… 녹여 버리겠다!!', lv: 14, r: 3.4, spd: 3.4, pats: ['jump', 'circles', 'summon', 'ring'], minion: 'slime', say: ['내 왕국에 발을 들였구나…', '녹아내려라!', '독의 맛을 보여 주마!'] },
+    treant: { n: '저주받은 고목 정령', ep: '천 년의 원한을 품은 숲의 분노', rage: '숲이… 너를 삼킨다!!', lv: 26, r: 2.8, spd: 2.6, pats: ['slam', 'circles', 'ring', 'summon'], minion: 'mushroom', say: ['뿌리째 뽑아 주마…', '이 숲에서 살아 나간 자는 없다!', '썩어 없어져라!'] },
+    pharaoh: { n: '불멸왕 파라오', ep: '모래 무덤에서 깨어난 저주의 왕', rage: '영원한 저주를 받아라!!', lv: 36, r: 2.8, spd: 3.2, pats: ['charge', 'ring', 'circles', 'slam'], say: ['감히 내 잠을 깨우다니…', '모래가 너를 묻으리라!', '무릎을 꿇어라!'] },
+    dragon: { n: '종말의 서리룡', ep: '세상을 얼려 버릴 하얀 재앙', rage: '모든 것을… 얼음 속에 가두리라!!', lv: 48, r: 4.2, spd: 4, pats: ['breath', 'circles', 'ring', 'charge'], say: ['하찮은 것… 얼어붙어라!', '이 설원은 나의 왕좌다!', '크아아아!!'] },
   };
 
   const QUESTS = [
@@ -131,14 +132,14 @@
     { t: 'job', n: 1, title: '첫 번째 전직', d: '원하는 직업의 교관에게 1차 전직을 받아라. (전사: 설원 쪽 바위 언덕 / 궁수: 숲 가장자리 / 마법사: 남쪽 호숫가)', g: 300, scroll: 1 },
     { t: 'mount', n: 1, title: '히힝! 탈것 구하기', d: '마을 광장의 마구간지기에게서 탈것을 구하라. V 키(모바일: 탈것 버튼)로 탄다!', g: 800 },
     { t: 'enh', n: 5, title: '네온 대장간', d: '대장장이에게 무기를 +5까지 강화하라.', g: 500 },
-    { t: 'boss', kind: 'kingslime', n: 1, title: '급식실의 왕', d: '햇살 초원 끝 제단의 급식실 킹슬라임을 쓰러뜨려라.', g: 1500, scroll: 1 },
+    { t: 'boss', kind: 'kingslime', n: 1, title: '맹독의 폭군', d: '햇살 초원 끝 제단의 맹독의 폭군 킹슬라임을 쓰러뜨려라.', g: 1500, scroll: 1 },
     { t: 'biome', b: 1, n: 20, title: '버섯 숲 정리', d: '동쪽 버섯 숲의 몬스터 20마리를 잡아라.', g: 2500 },
-    { t: 'boss', kind: 'treant', n: 1, title: '잔소리 그만!', d: '버섯 숲 끝의 잔소리 나무정령을 쓰러뜨려라.', g: 6000, scroll: 2 },
+    { t: 'boss', kind: 'treant', n: 1, title: '저주받은 숲', d: '버섯 숲 끝 제단의 저주받은 고목 정령을 쓰러뜨려라.', g: 6000, scroll: 2 },
     { t: 'biome', b: 2, n: 25, title: '사막의 모래 털기', d: '북쪽 모래 사막의 몬스터 25마리를 잡아라.', g: 9000 },
-    { t: 'boss', kind: 'pharaoh', n: 1, title: '시험 거부', d: '모래 사막 끝의 시험지 파라오를 쓰러뜨려라.', g: 20000, scroll: 2 },
+    { t: 'boss', kind: 'pharaoh', n: 1, title: '모래 무덤의 왕', d: '모래 사막 끝 제단에서 깨어난 불멸왕 파라오를 쓰러뜨려라.', g: 20000, scroll: 2 },
     { t: 'job', n: 2, title: '두 번째 전직', d: '레벨 30을 넘기고 자기 직업 교관(스승)에게서 2차 전직하라.', g: 15000, scroll: 1 },
     { t: 'biome', b: 3, n: 30, title: '얼음 설원 탐험', d: '서쪽 얼음 설원의 몬스터 30마리를 잡아라.', g: 40000 },
-    { t: 'boss', kind: 'dragon', n: 1, title: '월요일을 끝내라', d: '얼음 설원 끝의 월요일의 서리 드래곤을 쓰러뜨려라!', g: 100000, scroll: 3 },
+    { t: 'boss', kind: 'dragon', n: 1, title: '하얀 재앙', d: '얼음 설원 끝 제단의 종말의 서리룡을 쓰러뜨려라!', g: 100000, scroll: 3 },
   ];
   function questDef(i) {
     if (i < QUESTS.length) return QUESTS[i];
@@ -1415,6 +1416,61 @@
     $('#boss').classList.toggle('hide', !m);
     if (m) $('#bN').textContent = '👑 Lv.' + m.lv + ' ' + m.def.n;
   }
+  /* ---- 보스 연출: 등장 컷인, 발밑 마법진, 눈빛, 분노 ---- */
+  const bintro = $('#bintro');
+  function bossIntro(m) {
+    const def = m.def;
+    bintro.querySelector('b').textContent = def.n;
+    bintro.querySelector('span').textContent = def.ep || '';
+    bintro.querySelector('i').textContent = 'Lv.' + m.lv + ' 필드 보스';
+    bintro.classList.remove('go'); void bintro.offsetWidth; bintro.classList.add('go');
+    SND.play('roar');
+    shake = Math.max(shake, 0.8);
+    m.model.roar = 1.5;
+    FX.ring(m.x, m.y + 0.3, m.z, 1, 20, m.model.aura || 0xff3030, 1);
+    FX.spark(m.x, m.y + 1, m.z, m.model.aura || 0xff3030, 40, 12, 0.9, 1.2, { up: 1.5 });
+  }
+  const runeTex = (function () {
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const g = c.getContext('2d'); g.translate(128, 128); g.strokeStyle = '#fff'; g.fillStyle = '#fff';
+    g.lineWidth = 6; g.beginPath(); g.arc(0, 0, 120, 0, 7); g.stroke();
+    g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 100, 0, 7); g.stroke();
+    g.beginPath(); g.arc(0, 0, 58, 0, 7); g.stroke();
+    g.lineWidth = 4; g.beginPath();
+    for (let i = 0; i <= 5; i++) { const a = (i * 2 * 2 * Math.PI) / 5 - Math.PI / 2; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * 100, Math.sin(a) * 100); }
+    g.stroke();
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.283; g.save(); g.rotate(a); g.fillRect(-3, -116, 6, i % 2 ? 10 : 16); g.restore(); }
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
+  })();
+  function updateBossFx(dt) {
+    for (const s of G.BOSS_SPOTS) {
+      const m = s.m;
+      if (!s.rune) {
+        s.rune = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: runeTex, color: G.C(0xff3030), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
+        s.rune.rotation.x = -Math.PI / 2; scene.add(s.rune);
+      }
+      const alive = m && !m.dead;
+      const near = alive && Math.hypot(m.x - P.x, m.z - P.z) < 90;
+      s.rune.visible = !!near;
+      if (!near) continue;
+      const md = m.model, act = m.state !== 'idle' && m.state !== 'return', rage = m.phase === 2;
+      const ac = rage ? 0xff2a1a : md.aura || 0xff3030;
+      s.rune.material.color.copy(G.C(ac));
+      s.rune.material.opacity += ((act ? 0.85 : 0.35) * (0.8 + Math.sin(time * (rage ? 9 : 3)) * 0.2) - s.rune.material.opacity) * Math.min(1, dt * 4);
+      const rs = m.r * (rage ? 4.6 : 3.8);
+      s.rune.scale.setScalar(rs);
+      s.rune.position.set(m.x, G.groundAt(m.x, m.z) + 0.12, m.z);
+      s.rune.rotation.z += dt * (rage ? 1.6 : 0.4);
+      if (md.eyeM) md.eyeM.emissiveIntensity = (rage ? 6 : act ? 4 : 2.6) + Math.sin(time * (rage ? 14 : 4)) * (rage ? 1.6 : 0.5);
+      if (md.roar > 0) md.roar = Math.max(0, md.roar - dt);
+      const tgt = md.baseScale * (rage ? 1.12 : 1) * (1 + Math.sin(Math.min(1, md.roar || 0) * Math.PI) * 0.08);
+      md.root.scale.setScalar(md.root.scale.x + (tgt - md.root.scale.x) * Math.min(1, dt * 6));
+      if (Math.random() < (rage ? 0.9 : act ? 0.45 : 0.15)) {
+        const a = Math.random() * 6.283, r = Math.random() * rs * 0.45;
+        FX.spark(m.x + Math.cos(a) * r, G.groundAt(m.x, m.z) + 0.2, m.z + Math.sin(a) * r, rage ? (Math.random() < 0.5 ? 0xff3a1a : 0xffa020) : ac, 1, 0.6, rage ? 0.8 : 0.6, 1.4, { up: rage ? 5 : 3, g: -1 });
+      }
+    }
+  }
   function bossAI(m, dt, pIn) {
     const def = m.def;
     const dP = Math.hypot(P.x - m.x, P.z - m.z);
@@ -1423,7 +1479,7 @@
     if (m.slowT > 0) m.slowT -= dt;
     if (m.atkCD > 0) m.atkCD -= dt;
     if (m.state === 'idle') {
-      if (!P.dead && !pIn && dP < 26) { m.state = 'chase'; say(m, pick(def.say)); SND.play('boss'); toast('⚠️ ' + def.n + '이(가) 깨어났다!', '#ff8a8a'); }
+      if (!P.dead && !pIn && dP < 26) { m.state = 'chase'; m.atkCD = Math.max(m.atkCD, 2.2); say(m, pick(def.say)); bossIntro(m); }
     } else if (m.state === 'return') {
       moveToward(m, m.home.x, m.home.z, def.spd * 2, dt); moving = true;
       m.hp = Math.min(m.max, m.hp + m.max * dt * 0.2);
@@ -1431,7 +1487,7 @@
     } else {
       if (P.dead || pIn || dH > 48) { m.state = 'return'; m.jump = null; m.chargeT = 0; }
       else {
-        if (m.phase === 1 && m.hp < m.max * 0.5) { m.phase = 2; say(m, '화났다!!!'); toast('🔥 ' + def.n + ' 분노!', '#ff6a3d'); FX.ring(m.x, m.y + 0.5, m.z, 1, 14, 0xff3030, 0.8); SND.play('boss'); }
+        if (m.phase === 1 && m.hp < m.max * 0.5) { m.phase = 2; say(m, def.rage || '크아아!!'); toast('🔥 ' + def.n + ' 분노! 공격이 거세진다!', '#ff6a3d'); FX.ring(m.x, m.y + 0.5, m.z, 1, 18, 0xff2020, 0.9); FX.pillar(m.x, m.y, m.z, 0xff3020, 1.4, def.r * 1.2, 16); SND.play('roar'); shake = Math.max(shake, 0.9); m.model.roar = 1.3; }
         const rage = m.phase === 2 ? 0.7 : 1;
         if (m.jump) {
           const j = m.jump; j.t += dt;
@@ -2045,6 +2101,7 @@
 
   /* ================= 입력 ================= */
   const keys = {};
+  let bossZoom = 0;
   let camYaw = Math.PI * 0, camPitch = 0.42, camDist = 11, holdAtk = false, holdId = null;
   let state = 'loading';
   addEventListener('keydown', (e) => {
@@ -2295,13 +2352,15 @@
   const camTarget = new T.Vector3();
   function updateCamera(dt) {
     camTarget.lerp(new T.Vector3(P.x, P.y + 1.7, P.z), Math.min(1, dt * 12));
-    const cp = Math.cos(camPitch), d = camDist;
+    // 보스전에서는 카메라를 뒤로 빼서 거대한 보스가 한눈에 들어오게
+    bossZoom += ((bossShown ? Math.min(9, bossShown.model.h * 0.7) : 0) - bossZoom) * Math.min(1, dt * 1.5);
+    const cp = Math.cos(camPitch), d = camDist + bossZoom;
     let cx = camTarget.x + Math.sin(camYaw) * cp * d, cz = camTarget.z + Math.cos(camYaw) * cp * d, cy = camTarget.y + Math.sin(camPitch) * d;
     const g = G.groundAt(cx, cz) + 0.8;
     if (cy < g) cy = g;
     if (shake > 0) { cx += rand(-1, 1) * shake * 0.5; cy += rand(-1, 1) * shake * 0.5; cz += rand(-1, 1) * shake * 0.5; shake = Math.max(0, shake - dt * 2); }
     camera.position.set(cx, cy, cz);
-    camera.lookAt(camTarget);
+    if (bossZoom > 0.05) camera.lookAt(camTarget.x, camTarget.y + bossZoom * 0.45, camTarget.z); else camera.lookAt(camTarget);
     const tf = baseFov + (P.dashT > 0 ? 8 : 0) + (P.ride ? P.moving * 6 : 0);
     if (Math.abs(camera.fov - tf) > 0.05) { camera.fov += (tf - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix(); }
   }
@@ -2444,6 +2503,7 @@
       updateCoins(dt);
       updateCamera(rdt);
       updateGuide(dt);
+      updateBossFx(dt);
       focusV.set(P.x, P.y, P.z);
       updateEnv(dt, focusV);
       updatePlates();

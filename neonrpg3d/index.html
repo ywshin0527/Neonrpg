@@ -59,6 +59,15 @@ kbd{font:13px Jua,sans-serif;background:rgba(255,255,255,.18);border-radius:6px;
 #safe{font:12px Jua,sans-serif;color:#7ff0ff;display:none}
 #quest{position:absolute;right:12px;top:250px;width:220px;padding:10px 12px;font-size:13px}
 #quest h4{font:14px Jua,sans-serif;color:var(--gold);margin-bottom:3px}
+#bintro{position:absolute;inset:0;pointer-events:none;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#bintro:before,#bintro:after{content:"";position:absolute;left:0;right:0;height:13vh;background:#000;transform:scaleY(0)}
+#bintro:before{top:0;transform-origin:top}#bintro:after{bottom:0;transform-origin:bottom}
+#bintro.go{animation:bi 4.2s forwards}#bintro.go:before,#bintro.go:after{animation:bib 4.2s forwards}
+#bintro i{font:15px Jua,sans-serif;font-style:normal;color:#ffb3a8;letter-spacing:.3em;text-shadow:0 2px 6px #000}
+#bintro b{display:block;font:clamp(36px,7vw,72px)/1.1 Jua,sans-serif;color:#fff;letter-spacing:.04em;text-shadow:0 0 10px #ff2a1a,0 0 30px #ff2a1a,0 0 60px #a00,0 5px 0 #400;margin:6px 0}
+#bintro span{font:18px Jua,sans-serif;color:#ffd9a0;text-shadow:0 2px 8px #000}
+@keyframes bi{0%{opacity:0;transform:scale(1.25)}10%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+@keyframes bib{0%{transform:scaleY(0)}10%{transform:scaleY(1)}85%{transform:scaleY(1)}100%{transform:scaleY(0)}}
 #guide{position:absolute;left:50%;top:14px;transform:translateX(-50%);font:16px Jua,sans-serif;padding:6px 16px;border-radius:99px;background:rgba(10,12,30,.72);border:1px solid #ffe14a;color:#fff6c8;box-shadow:0 0 14px rgba(255,225,74,.45);white-space:nowrap;pointer-events:none;transition:top .3s}
 #guide.low{top:76px}
 #guide i{font-style:normal;color:#ffe14a}
@@ -203,6 +212,7 @@ body.touch .sk[data-s=v]{display:none}
   </div>
   <div id="mapbox" class="pan pe"><canvas id="mini" width="300" height="300" title="지도 (M)"></canvas><div id="zone">마을</div><div id="safe">🛡️ 안전 지대</div><div id="opts"><button id="bSnd" title="소리 켜기/끄기">🔊</button><button id="bGfx" title="그래픽 품질">✨ 고화질</button></div></div>
   <div id="quest" class="pan"><h4>📜 퀘스트</h4><div id="qT"></div><div id="qP" style="color:var(--gold)"></div></div>
+  <div id="bintro"><i></i><b></b><span></span></div>
   <div id="guide" class="hide"></div>
   <div id="boss" class="hide"><div class="nm" id="bN"></div><div class="bar"><i></i><span></span></div></div>
   <div id="ztitle"><b></b><span></span></div>

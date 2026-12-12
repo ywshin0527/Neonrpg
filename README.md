@@ -93,6 +93,16 @@ The 3D RPG above rebuilt on the three.js WebGPU renderer (r187, loaded from jsde
   - 🔮 mage instructor 별빛 마녀 루나, by the southern lake
 - Each instructor teaches only their own class, and the second advancement is taken from your own instructor.
 - A neon guide arrow at your feet and a label at the top of the screen show the way to the current quest target (NPC, hunting ground, boss altar or instructor) with the distance. For hidden instructors it only points to the rough area.
+- Field bosses were redesigned to look scary:
+  - 맹독의 폭군 킹슬라임: a toxic jelly with a glowing core, fangs and a spiked iron crown
+  - 저주받은 고목 정령: a rotten tree with burning eyes and maw, dead-branch antlers and blood-red leaves
+  - 불멸왕 파라오: a mummy giant with a golden mask, lapis headdress, ankh staff and orbiting scarabs
+  - 종말의 서리룡: a black dragon with an ice core, spines, fangs and bone-ribbed wings
+- Boss presentation:
+  - a letterboxed title cut-in with a roar and screen shake when a boss wakes
+  - a glowing rune circle underneath, pulsing eyes and embers
+  - in the enraged phase (below 50% HP): the boss grows larger, turns red and flares up
+  - the camera pulls back during boss fights so the whole boss stays in view
 - People (player and NPCs) have taller, cooler proportions: small heads, eyebrows, nose, hair styles, shoulder pads, robes. Monsters keep their round, funny look.
 - Post-processing runs through `RenderPipeline`: an MSAA scene pass, a bloom node and a light vignette.
 - Files:
