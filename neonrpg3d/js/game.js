@@ -127,8 +127,8 @@
     { t: 'kill', kind: 'slime', n: 5, title: '슬라임 퇴근시키기', d: '마을 남쪽(햇살 초원)의 출근하기 싫은 슬라임 5마리를 잡아라.', g: 300 },
     { t: 'pet', n: 1, title: '첫 번째 친구', d: '마을 광장의 펫 조련사에게서 펫 알을 깨라. 펫은 옆에서 같이 싸워 준다!', g: 200 },
     { t: 'lv', n: 10, title: '전직의 자격', d: '레벨 10을 달성하라. 노가다는 배신하지 않는다!', g: 300 },
-    { t: 'find', n: 1, title: '숨겨진 전직관', d: '전직관 할아범은 마을을 떠나 초원과 버섯 숲 사이 어딘가에 숨어 산대. 가까이 가면 보랏빛 불기둥이 보인다!', g: 500 },
-    { t: 'job', n: 1, title: '첫 번째 전직', d: '숨겨진 전직관 할아범에게 1차 전직을 받아라.', g: 300, scroll: 1 },
+    { t: 'find', n: 1, title: '숨겨진 전직 교관', d: '전사·궁수·마법 교관 세 명이 초원 곳곳에 숨어 산대. 원하는 직업의 교관을 찾아라! 가까이 가면 그 직업 색의 불기둥이 보인다. 화살표가 대략적인 방향을 알려 준다.', g: 500 },
+    { t: 'job', n: 1, title: '첫 번째 전직', d: '원하는 직업의 교관에게 1차 전직을 받아라. (전사: 설원 쪽 바위 언덕 / 궁수: 숲 가장자리 / 마법사: 남쪽 호숫가)', g: 300, scroll: 1 },
     { t: 'mount', n: 1, title: '히힝! 탈것 구하기', d: '마을 광장의 마구간지기에게서 탈것을 구하라. V 키(모바일: 탈것 버튼)로 탄다!', g: 800 },
     { t: 'enh', n: 5, title: '네온 대장간', d: '대장장이에게 무기를 +5까지 강화하라.', g: 500 },
     { t: 'boss', kind: 'kingslime', n: 1, title: '급식실의 왕', d: '햇살 초원 끝 제단의 급식실 킹슬라임을 쓰러뜨려라.', g: 1500, scroll: 1 },
@@ -136,7 +136,7 @@
     { t: 'boss', kind: 'treant', n: 1, title: '잔소리 그만!', d: '버섯 숲 끝의 잔소리 나무정령을 쓰러뜨려라.', g: 6000, scroll: 2 },
     { t: 'biome', b: 2, n: 25, title: '사막의 모래 털기', d: '북쪽 모래 사막의 몬스터 25마리를 잡아라.', g: 9000 },
     { t: 'boss', kind: 'pharaoh', n: 1, title: '시험 거부', d: '모래 사막 끝의 시험지 파라오를 쓰러뜨려라.', g: 20000, scroll: 2 },
-    { t: 'job', n: 2, title: '두 번째 전직', d: '레벨 30을 넘기고 숨겨진 전직관에게서 2차 전직하라.', g: 15000, scroll: 1 },
+    { t: 'job', n: 2, title: '두 번째 전직', d: '레벨 30을 넘기고 자기 직업 교관(스승)에게서 2차 전직하라.', g: 15000, scroll: 1 },
     { t: 'biome', b: 3, n: 30, title: '얼음 설원 탐험', d: '서쪽 얼음 설원의 몬스터 30마리를 잡아라.', g: 40000 },
     { t: 'boss', kind: 'dragon', n: 1, title: '월요일을 끝내라', d: '얼음 설원 끝의 월요일의 서리 드래곤을 쓰러뜨려라!', g: 100000, scroll: 3 },
   ];
@@ -163,7 +163,7 @@
 
   /* ================= 저장 ================= */
   const KEY = 'neonrpg3d.v1';
-  const DEF = { lv: 1, xp: 0, gold: 0, job: 'novice', wp: 0, ap: 0, wbest: 0, hpPot: 5, mpPot: 3, scroll: 0, quest: 0, qprog: 0, kills: 0, deaths: 0, sound: true, bossKills: {}, pets: {}, pet: null, mounts: [], mount: null, gfx: null, foundJob: false };
+  const DEF = { lv: 1, xp: 0, gold: 0, job: 'novice', wp: 0, ap: 0, wbest: 0, hpPot: 5, mpPot: 3, scroll: 0, quest: 0, qprog: 0, kills: 0, deaths: 0, sound: true, bossKills: {}, pets: {}, pet: null, mounts: [], mount: null, gfx: null, foundJob: false, found: {} };
   let S = Object.assign({}, DEF);
   let hasSave = false;
   try { const raw = localStorage.getItem(KEY); if (raw) { S = Object.assign({}, DEF, JSON.parse(raw)); hasSave = true; } } catch (e) { /* 저장 불가 */ }
@@ -172,6 +172,9 @@
     if (S.pet && !G.PET[S.pet]) S.pet = null;
     if (S.mount && !G.MOUNT[S.mount]) S.mount = null;
     if (!S.gfx) S.gfx = isTouch ? 'low' : 'high';
+    S.found = Object.assign({}, S.found);
+    // 예전 저장(전직관 1명 시절): 그 자리는 이제 궁수 교관 자리
+    if (S.foundJob && !Object.keys(S.found).length) S.found.archer = true;
   }
   normS();
   if (!JOBS[S.job]) S.job = 'novice';
@@ -329,66 +332,135 @@
     });
   }
 
-  /* ---- 숨겨진 전직관의 은신처 ---- */
-  const JOBSPOT = (function () {
-    for (let d = 150; d < 230; d += 6) for (let a = 0.62; a < 1.0; a += 0.04) {
+  /* ---- 숨겨진 전직 교관 3명의 은신처 ----
+     전사 교관은 설원 쪽 바위 언덕, 궁수 교관은 버섯 숲 가장자리, 마법 교관은 남쪽 끝 호숫가에 숨어 있다. */
+  function findSpot(a0, a1, d0, d1, fb) {
+    for (let d = d0; d < d1; d += 6) for (let a = a0; a < a1; a += 0.04) {
       const x = Math.cos(a) * d, z = Math.sin(a) * d;
       const h = G.groundAt(x, z);
       if (h < W.WATER + 1.2) continue;
+      if (G.BOSS_SPOTS.some((b) => Math.hypot(b.x - x, b.z - z) < 50)) continue;
       let ok = true;
       for (let k = 0; k < 8 && ok; k++) { const b = (k / 8) * 6.283; if (Math.abs(G.groundAt(x + Math.cos(b) * 7, z + Math.sin(b) * 7) - h) > 2.2) ok = false; }
       if (ok) return { x, z, y: h };
     }
-    return { x: 115, z: 115, y: G.groundAt(115, 115) };
+    return { x: fb[0], z: fb[1], y: G.groundAt(fb[0], fb[1]) };
+  }
+  const MASTERS = [
+    { job: 'warrior', id: 'mw', n: '강철주먹 바위 사범', short: '전사 교관', ic: '⚔️', col: 0xff5a3d, quote: '"근육은 거짓말을 하지 않는다."', where: '초원 서쪽, 설원으로 가는 바위 언덕',
+      spot: findSpot(2.15, 2.55, 150, 225, [-110, 120]),
+      o: { skin: 0xc98e64, shirt: 0x7a1e1e, pants: 0x2a2a30, hair: 0x14100c, hairStyle: 'short', hat: 'bandana', hatColor: 0x1a1a1a, pads: 0x8a929c, trim: 0x3a3a40, beard: 0x14100c, scar: true, cape: 0x4a0d0d, scale: 1.12 } },
+    { job: 'archer', id: 'ma', n: '바람눈 세린', short: '궁수 교관', ic: '🏹', col: 0x5cff8d, quote: '"바람을 읽으면 화살은 저절로 날아간다."', where: '초원과 버섯 숲 사이 숲 가장자리',
+      spot: findSpot(0.62, 1.0, 150, 230, [115, 115]),
+      o: { skin: 0xf3cfae, shirt: 0x2c5a36, pants: 0x3a2e22, hair: 0xe8c66a, hairStyle: 'pony', hat: 'hood', hatColor: 0x1e4a2a, trim: 0x6b4a2a, eyeColor: 0x2f8f5a, kind: true } },
+    { job: 'mage', id: 'mm', n: '별빛 마녀 루나', short: '마법 교관', ic: '🔮', col: 0xb57bff, quote: '"마나는 머리가 아니라 마음으로 다루는 거야."', where: '초원 남쪽 끝 호숫가',
+      spot: findSpot(1.35, 1.8, 200, 270, [0, 240]),
+      o: { skin: 0xf6dccb, shirt: 0x2a1d5c, pants: 0x1c1440, hair: 0xd8dcf0, hairStyle: 'long', hat: 'wizard', hatColor: 0x1e1450, robe: 0x2a1d5c, trim: 0xd9b45a, eyeColor: 0x9a6bff, kind: true } },
+  ];
+  const MJ = {};
+  MASTERS.forEach((m) => { MJ[m.job] = m; const r = G.rng(m.id.charCodeAt(1) * 97); const a = r() * 6.283; m.hint = { x: m.spot.x + Math.cos(a) * 26, z: m.spot.z + Math.sin(a) * 26 }; });
+  const found = (m) => !!(S.found && S.found[m.job]);
+  const anyFound = () => MASTERS.some(found);
+  const fireLight = new T.PointLight(0xff9a3d, 45, 14, 2);
+  scene.add(fireLight);
+  (function buildHideouts() {
+    const vmat = new T.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9 });
+    MASTERS.forEach((M) => {
+      const { x, z, y } = M.spot;
+      const parts = [];
+      const toTown = Math.atan2(-z, -x);
+      // 바위 울타리 (마을 쪽은 입구)
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2 + 0.3, r = 9;
+        if (Math.abs(angDiff(a, toTown)) < 0.45) continue;
+        const lx = Math.cos(a) * r, lz = Math.sin(a) * r;
+        parts.push({ g: new T.DodecahedronGeometry(1.5, 0), m: G.M4(lx, 1.2, lz, 0.3, a, 0.2, 1, 1.7, 1), c: M.job === 'mage' ? 0x6a6f86 : 0x6f7a62 });
+        G.addCollider(x + lx, z + lz, 1.5);
+      }
+      // 모닥불 돌
+      for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.283; parts.push({ g: new T.DodecahedronGeometry(0.25, 0), m: G.M4(2.2 + Math.cos(a) * 0.6, 0.15, 1.2 + Math.sin(a) * 0.6), c: 0x77716a }); }
+      if (M.job === 'warrior') {
+        // 군용 천막 + 허수아비 + 무기 거치대 + 바위에 꽂힌 대검
+        parts.push({ g: new T.ConeGeometry(3.2, 3.4, 4), m: G.M4(0, 1.7, -3.6, 0, Math.PI / 4), c: 0x7a3a2a });
+        parts.push({ g: new T.BoxGeometry(1.1, 1.8, 0.1), m: G.M4(0, 0.9, -1.45), c: 0x2a1a14 });
+        for (const dx of [-4.2, 4.6]) {
+          parts.push({ g: new T.CylinderGeometry(0.12, 0.14, 2.2, 6), m: G.M4(dx, 1.1, -0.5), c: 0x6b4423 });
+          parts.push({ g: new T.CylinderGeometry(0.06, 0.06, 1.5, 6), m: G.M4(dx, 1.6, -0.5, 0, 0, Math.PI / 2), c: 0x6b4423 });
+          parts.push({ g: new T.CylinderGeometry(0.38, 0.32, 0.9, 8), m: G.M4(dx, 1.45, -0.5), c: 0xc9a46a });
+          parts.push({ g: new T.SphereGeometry(0.28, 8, 6), m: G.M4(dx, 2.15, -0.5), c: 0xc9a46a });
+        }
+        parts.push({ g: new T.DodecahedronGeometry(0.9, 0), m: G.M4(-2.6, 0.5, 3.3, 0, 0, 0, 1.2, 0.7, 1), c: 0x5d6152 });
+        parts.push({ g: new T.BoxGeometry(0.22, 2.1, 0.06), m: G.M4(-2.6, 1.6, 3.3, 0, 0.3, 0.12), c: 0xc8d0da });
+        parts.push({ g: new T.BoxGeometry(0.7, 0.12, 0.14), m: G.M4(-2.6, 2.55, 3.3, 0, 0.3, 0.12), c: 0x3a3a40 });
+        parts.push({ g: new T.BoxGeometry(2.4, 0.12, 0.12), m: G.M4(4.2, 1.5, 2.8), c: 0x6b4423 });
+        for (let i = 0; i < 4; i++) parts.push({ g: new T.BoxGeometry(0.08, 1.6, 0.08), m: G.M4(3.3 + i * 0.6, 0.8, 2.85, 0.15, 0, 0), c: i % 2 ? 0xb8c2cc : 0x8a5a2a });
+        G.addCollider(x, z - 3.6, 2.6);
+      } else if (M.job === 'archer') {
+        // 망루 + 과녁 + 건초 더미
+        for (const [dx, dz] of [[-1.3, -4.6], [1.3, -4.6], [-1.3, -2.2], [1.3, -2.2]]) parts.push({ g: new T.CylinderGeometry(0.14, 0.17, 4.2, 6), m: G.M4(dx, 2.1, dz), c: 0x6b4423 });
+        parts.push({ g: new T.BoxGeometry(3.4, 0.2, 3.2), m: G.M4(0, 4.2, -3.4), c: 0x8a5a2a });
+        parts.push({ g: new T.BoxGeometry(3.4, 0.7, 0.1), m: G.M4(0, 4.6, -1.85), c: 0x7a4e26 });
+        parts.push({ g: new T.ConeGeometry(2.8, 1.8, 4), m: G.M4(0, 5.9, -3.4, 0, Math.PI / 4), c: 0x2e6b3a });
+        for (let i = 0; i < 3; i++) {
+          const tx = 4.5, tz = -1.5 + i * 2.6;
+          parts.push({ g: new T.CylinderGeometry(0.75, 0.75, 0.16, 18), m: G.M4(tx, 1.3, tz, 0, 0, Math.PI / 2), c: 0xf2efe6 });
+          parts.push({ g: new T.CylinderGeometry(0.5, 0.5, 0.18, 18), m: G.M4(tx, 1.3, tz, 0, 0, Math.PI / 2), c: 0xd8332f });
+          parts.push({ g: new T.CylinderGeometry(0.22, 0.22, 0.2, 14), m: G.M4(tx, 1.3, tz, 0, 0, Math.PI / 2), c: 0xffd23f });
+          parts.push({ g: new T.BoxGeometry(0.1, 1.3, 0.1), m: G.M4(tx + 0.15, 0.55, tz), c: 0x6b4423 });
+        }
+        parts.push({ g: new T.CylinderGeometry(0.6, 0.6, 1.1, 10), m: G.M4(-3.4, 0.55, 2.6, 0, 0, Math.PI / 2), c: 0xe0c060 });
+        G.addCollider(x, z - 3.4, 2.2);
+      } else {
+        // 마법 탑 + 선돌 고리
+        parts.push({ g: new T.CylinderGeometry(1.5, 1.8, 5, 10), m: G.M4(0, 2.5, -4), c: 0x5c5f78 });
+        parts.push({ g: new T.ConeGeometry(2.1, 3, 10), m: G.M4(0, 6.5, -4), c: 0x2a1d5c });
+        parts.push({ g: new T.BoxGeometry(0.9, 1.6, 0.15), m: G.M4(0, 0.8, -2.25), c: 0x1c1440 });
+        parts.push({ g: new T.BoxGeometry(0.5, 0.6, 0.12), m: G.M4(0, 3.6, -2.4), c: 0xffd27a });
+        for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.283 + 0.5; parts.push({ g: new T.BoxGeometry(0.6, 2.4, 0.5), m: G.M4(Math.cos(a) * 5.3, 1.1, 2 + Math.sin(a) * 3.2, 0.05, -a, 0.04), c: 0x7a7f96 }); }
+        G.addCollider(x, z - 4, 2);
+      }
+      const m = new T.Mesh(G.merge(parts), vmat);
+      m.position.set(x, y - 0.1, z);
+      m.castShadow = m.receiveShadow = true;
+      scene.add(m);
+      // 직업 문장 마법진
+      const ring = new T.Mesh(new T.RingGeometry(2.2, 2.6, 48), new T.MeshBasicMaterial({ color: G.C(M.col), transparent: true, opacity: 0.7, side: T.DoubleSide, depthWrite: false }));
+      ring.rotation.x = -Math.PI / 2; ring.position.set(x, y + 0.08, z + 2.5);
+      scene.add(ring);
+      M.ring = ring;
+      // 빛나는 장식 (직업 색)
+      const gm = new T.MeshStandardMaterial({ color: G.C(M.col), emissive: G.C(M.col), emissiveIntensity: 1.6, roughness: 0.4 });
+      M.glows = [];
+      for (let i = 0; i < 7; i++) {
+        const a = i * 2.4 + 0.4, r = 4 + (i % 3) * 1.2;
+        const mx = x + Math.cos(a) * r, mz = z + Math.sin(a) * r;
+        let g;
+        if (M.job === 'mage') { g = new T.Mesh(new T.OctahedronGeometry(0.32, 0), gm); g.position.set(mx, G.groundAt(mx, mz) + 1.4, mz); }
+        else if (M.job === 'archer') { g = new T.Mesh(new T.SphereGeometry(0.3, 10, 6, 0, 6.283, 0, Math.PI / 2), gm); g.position.set(mx, G.groundAt(mx, mz) + 0.4, mz); }
+        else { g = new T.Mesh(new T.CylinderGeometry(0.08, 0.08, 1.2, 6), gm); g.position.set(mx, G.groundAt(mx, mz) + 0.6, mz); }
+        scene.add(g); M.glows.push(g);
+      }
+      // 직업 색 불기둥 (가까이 가야 보임)
+      M.beam = new T.Mesh(new T.CylinderGeometry(1.2, 2.2, 70, 24, 1, true), new T.MeshBasicMaterial({ color: G.C(M.col), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }));
+      M.beam.position.set(x, y + 35, z + 2.5);
+      scene.add(M.beam);
+    });
   })();
-  let jobBeam = null;
-  (function buildHideout() {
-    const { x, z, y } = JOBSPOT;
-    const parts = [];
-    for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * Math.PI * 2 + 0.3, r = 8.5;
-      if (Math.abs(angDiff(a, Math.atan2(-z, -x))) < 0.45) continue;
-      const lx = Math.cos(a) * r, lz = Math.sin(a) * r;
-      parts.push({ g: new T.DodecahedronGeometry(1.6, 0), m: G.M4(lx, 1.4, lz, 0.3, a, 0.2, 1, 1.9, 1), c: 0x6f7a62 });
-      G.addCollider(x + lx, z + lz, 1.6);
+  function updateHideouts(focus) {
+    let best = null, bd = 1e9;
+    MASTERS.forEach((M, i) => {
+      const dd = Math.hypot(M.spot.x - focus.x, M.spot.z - focus.z);
+      if (dd < bd) { bd = dd; best = M; }
+      M.beam.material.opacity = ((found(M) ? 0.12 : 0) + G.smooth(110, 50, dd) * 0.3 * (0.8 + Math.sin(time * 2 + i) * 0.2)) * G.smooth(12, 32, dd);
+      M.beam.visible = M.beam.material.opacity > 0.01;
+      if (dd < 80) { M.ring.rotation.z = time * 0.4; M.glows.forEach((g, k) => { if (M.job === 'mage') { g.rotation.y = time * 1.5 + k; g.position.y += Math.sin(time * 2 + k) * 0.004; } }); }
+    });
+    if (best) {
+      fireLight.position.set(best.spot.x + 2.2, best.spot.y + 1, best.spot.z + 1.2);
+      fireLight.intensity = bd < 90 ? 40 + Math.sin(time * 13) * 6 + Math.sin(time * 7.3) * 6 : 0;
+      if (bd < 60 && Math.random() < 0.3) FX.spark(best.spot.x + 2.2 + rand(-0.3, 0.3), best.spot.y + 0.4, best.spot.z + 1.2 + rand(-0.3, 0.3), Math.random() < 0.5 ? 0xff9a3d : 0xffd23f, 1, 1.2, 0.6, 0.7, { up: 2, g: 2 });
     }
-    // 오두막
-    parts.push({ g: new T.BoxGeometry(4, 2.6, 3.2), m: G.M4(0, 1.3, -3.2), c: 0x8a5a2a });
-    parts.push({ g: new T.ConeGeometry(3.4, 2.2, 4), m: G.M4(0, 3.7, -3.2, 0, Math.PI / 4, 0, 1, 1, 0.85), c: 0x4b3ab0 });
-    parts.push({ g: new T.BoxGeometry(1, 1.8, 0.15), m: G.M4(0, 0.9, -1.55), c: 0x3a2370 });
-    // 모닥불 돌
-    for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.283; parts.push({ g: new T.DodecahedronGeometry(0.25, 0), m: G.M4(2.2 + Math.cos(a) * 0.6, 0.15, 1.2 + Math.sin(a) * 0.6), c: 0x77716a }); }
-    const m = new T.Mesh(G.merge(parts), new T.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9 }));
-    m.position.set(x, y - 0.1, z);
-    m.rotation.y = 0;
-    m.castShadow = m.receiveShadow = true;
-    scene.add(m);
-    G.addCollider(x, z - 3.2, 2.4);
-    // 마법진
-    const ring = new T.Mesh(new T.RingGeometry(2.2, 2.6, 48), new T.MeshBasicMaterial({ color: G.C(0xc27bff), transparent: true, opacity: 0.7, side: T.DoubleSide, depthWrite: false }));
-    ring.rotation.x = -Math.PI / 2; ring.position.set(x, y + 0.08, z + 2.5);
-    scene.add(ring);
-    // 빛나는 버섯
-    const gm = new T.MeshStandardMaterial({ color: G.C(0xd08bff), emissive: G.C(0xb060ff), emissiveIntensity: 1.4, roughness: 0.4 });
-    for (let i = 0; i < 9; i++) {
-      const a = i * 2.4, r = 4 + (i % 3) * 1.2;
-      const mx = x + Math.cos(a) * r, mz = z + Math.sin(a) * r;
-      const cap = new T.Mesh(new T.SphereGeometry(0.35, 10, 6, 0, 6.283, 0, Math.PI / 2), gm);
-      cap.position.set(mx, G.groundAt(mx, mz) + 0.45, mz);
-      const st = new T.Mesh(new T.CylinderGeometry(0.08, 0.1, 0.45, 6), G.mat(0xf1e6cf));
-      st.position.set(mx, G.groundAt(mx, mz) + 0.22, mz);
-      scene.add(cap); scene.add(st);
-    }
-    // 모닥불 빛
-    const fire = new T.PointLight(0xff9a3d, 45, 14, 2);
-    fire.position.set(x + 2.2, y + 1, z + 1.2);
-    scene.add(fire);
-    JOBSPOT.fire = fire;
-    // 보랏빛 불기둥 (가까이 가야 보임)
-    jobBeam = new T.Mesh(new T.CylinderGeometry(1.2, 2.2, 70, 24, 1, true), new T.MeshBasicMaterial({ color: G.C(0xc27bff), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }));
-    jobBeam.position.set(x, y + 35, z + 2.5);
-    scene.add(jobBeam);
-  })();
+  }
 
   // 후처리: RenderPipeline(노드 기반) — 장면 패스(MSAA) + 빛 번짐(Bloom)
   let pipe = null, baseFov = 55;
@@ -491,7 +563,7 @@
   function buildPlayer() {
     if (PH) player.remove(PH.root);
     const j = J();
-    PH = G.makeHumanoid({ skin: 0xffd7b0, shirt: j.shirt, pants: j.pants, hair: 0x3a2418, hat: j.hat, hatColor: j.hc, cape: j.cape });
+    PH = G.makeHumanoid({ shirt: j.shirt, pants: j.pants, skin: 0xf6d2ae, hair: 0x2a1a12, hairStyle: 'spiky', hat: j.hat, hatColor: j.hc, cape: j.cape, pads: j.t >= 1 ? 0x9aa4b0 : null, trim: j.t >= 2 ? 0xd9b45a : 0x2a2a34 });
     player.add(PH.root);
     buildWeapon();
   }
@@ -508,13 +580,13 @@
 
   /* ================= NPC ================= */
   const NPCS = [
-    { id: 'job', n: '전직관 할아범', hidden: true, px: JOBSPOT.x, pz: JOBSPOT.z + 2.5, o: { shirt: 0x6a3fc0, pants: 0x3a2370, hair: 0xdddddd, hat: 'elder', cape: 0xffd23f } },
     { id: 'pet', n: '펫 조련사 멍냥 박사', a: Math.PI * 0.25, o: { shirt: 0xff8fb1, pants: 0x6a4a8a, hair: 0xffc04a, hat: 'bandana', hatColor: 0xffffff } },
     { id: 'stable', n: '마구간지기 히힝 아저씨', a: Math.PI - 0.45, r: 17, o: { shirt: 0x4f8a3a, pants: 0x5a3a26, hair: 0x6b4423, hat: 'hood', hatColor: 0x8a5a2a, skin: 0xe8b48a } },
     { id: 'smith', n: '대장장이 망치씨', a: Math.PI * 0.75, o: { shirt: 0x8a4b22, pants: 0x3b2a1a, hair: 0x2a1a10, hat: 'bandana', hatColor: 0xff8a1f, skin: 0xe8b48a } },
     { id: 'shop', n: '잡화상 알뜰이', a: -Math.PI * 0.75, o: { shirt: 0xf2c230, pants: 0x3f6b9a, hair: 0x8a4a22, hat: 'hood', hatColor: 0x3fa36b } },
     { id: 'chief', n: '촌장님', a: -Math.PI * 0.25, o: { shirt: 0xc0392b, pants: 0x5a2a1a, hair: 0xeeeeee, hat: 'crown' } },
   ];
+  MASTERS.forEach((m) => NPCS.unshift({ id: 'job', master: m, n: m.n, hidden: true, px: m.spot.x, pz: m.spot.z + 2.5, o: m.o }));
   NPCS.forEach((n) => {
     if (n.px != null) { n.x = n.px; n.z = n.pz; } else { n.x = Math.cos(n.a) * (n.r || 14); n.z = Math.sin(n.a) * (n.r || 14); }
     n.y = n.hidden ? G.groundAt(n.x, n.z) : 0.05;
@@ -522,7 +594,12 @@
     n.H.root.position.set(n.x, n.y, n.z);
     n.H.root.rotation.y = n.hidden ? Math.atan2(-n.x, -n.z) : Math.atan2(-n.x, -n.z);
     if (n.id === 'smith') { const h = new T.Group(); G.add(h, new T.CylinderGeometry(0.05, 0.05, 0.8, 6), G.mat(0x6b4423), 0, 0.3, 0); G.add(h, new T.BoxGeometry(0.4, 0.22, 0.22), G.mat(0x666a70, { metalness: 0.7, roughness: 0.4 }), 0, 0.7, 0); h.rotation.x = 1.4; n.H.arms[0].hand.add(h); }
-    if (n.id === 'job') { const s = G.makeWeapon('staff', 12); s.rotation.x = 0.2; s.position.y = -0.4; n.H.arms[0].hand.add(s); }
+    if (n.master) {
+      const jb = n.master.job;
+      if (jb === 'warrior') { const w = G.makeWeapon('sword', 15); w.rotation.set(Math.PI / 2 * 0.85, 0, 0); w.scale.setScalar(1.25); n.H.arms[0].hand.add(w); }
+      else if (jb === 'archer') { const w = G.makeWeapon('bow', 12); w.rotation.set(Math.PI / 2, 0, 0); w.position.z = 0.1; n.H.arms[1].hand.add(w); }
+      else { const w = G.makeWeapon('staff', 15); w.rotation.x = 0.2; w.position.y = -0.45; n.H.arms[0].hand.add(w); }
+    }
     scene.add(n.H.root);
     G.addCollider(n.x, n.z, 0.8);
     // 노점 / 모루 장식
@@ -602,7 +679,7 @@
       const x = Math.cos(a) * d, z = Math.sin(a) * d;
       if (G.groundAt(x, z) < W.WATER + 0.6) continue;
       if (G.BOSS_SPOTS.some((s) => Math.hypot(s.x - x, s.z - z) < 38)) continue;
-      if (Math.hypot(JOBSPOT.x - x, JOBSPOT.z - z) < 30) continue;
+      if (MASTERS.some((m) => Math.hypot(m.spot.x - x, m.spot.z - z) < 45)) continue;
       if (camps.some((c) => Math.hypot(c.x - x, c.z - z) < 20)) continue;
       const bi = G.biomeAt(x, z), b = G.BIOMES[bi];
       const t = clamp((d - 60) / 270, 0, 1);
@@ -1624,7 +1701,7 @@
       case 'job': return JOBS[S.job].t >= q.n;
       case 'pet': return Object.keys(S.pets).length >= 1;
       case 'mount': return S.mounts.length >= 1;
-      case 'find': return !!S.foundJob;
+      case 'find': return anyFound();
       case 'enh': return S.wbest >= q.n || S.wp >= q.n;
       default: return S.qprog >= q.n;
     }
@@ -1632,7 +1709,7 @@
   function questProg() {
     const q = questDef(S.quest);
     if (q.t === 'lv') return Math.min(S.lv, q.n) + ' / ' + q.n;
-    if (q.t === 'job') return questDone() ? '완료' : '전직관 찾아가기';
+    if (q.t === 'job') return questDone() ? '완료' : '교관 찾아가기';
     if (q.t === 'pet' || q.t === 'mount' || q.t === 'find') return questDone() ? '완료' : '0 / 1';
     if (q.t === 'enh') return '+' + Math.min(Math.max(S.wp, S.wbest), q.n) + ' / +' + q.n;
     return Math.min(S.qprog, q.n) + ' / ' + q.n;
@@ -1655,7 +1732,7 @@
   }
 
   /* ================= 패널 (NPC) ================= */
-  let panelOpen = null;
+  let panelOpen = null, curMaster = null;
   const card = $('#card');
   function openPanel(id) {
     panelOpen = id;
@@ -1680,13 +1757,19 @@
     const id = panelOpen;
     let h = '';
     if (id === 'job') {
-      const j = J();
-      let opts = [], msg;
-      if (j.t === 0) { opts = ['warrior', 'archer', 'mage']; msg = S.lv >= 10 ? '호오… 제법 컸구나. 어떤 길을 걸을 테냐? <b>한 번 고르면 되돌릴 수 없다!</b>' : '아직 멀었다! <b>레벨 10</b>이 되면 다시 오너라. (지금 Lv.' + S.lv + ')'; }
-      else if (j.t === 1) { opts = Object.keys(JOBS).filter((k) => JOBS[k].from === S.job); msg = S.lv >= 30 ? '드디어 때가 왔구나. <b>2차 전직</b>을 골라라!' : '2차 전직은 <b>레벨 30</b>부터다. 노가다를 멈추지 마라! (지금 Lv.' + S.lv + ')'; }
-      else msg = '더 이상 가르칠 게 없다… 이제 노가다만이 너를 강하게 만든다.';
-      const can = (j.t === 0 && S.lv >= 10) || (j.t === 1 && S.lv >= 30);
-      h = head('🎓 전직관 할아범', '"전직은 인생이다"', msg + '<br>현재 직업: <b>' + j.n + '</b>');
+      const j = J(), M = curMaster || MJ[j.t === 0 ? 'warrior' : (JOBS[S.job].from || S.job)];
+      let opts = [], msg, can = false;
+      const mine = j.t >= 1 && (JOBS[S.job].from || S.job) === M.job;
+      if (j.t === 0) {
+        opts = [M.job]; can = S.lv >= 10;
+        const others = MASTERS.filter((x) => x !== M).map((x) => x.ic + ' ' + x.short + '(' + x.where + ')').join(', ');
+        msg = (S.lv >= 10 ? '오, 눈빛이 좋은데? <b>' + JOBS[M.job].n + '</b>의 길을 걷겠다면 가르쳐 주지. <b>한 번 고르면 되돌릴 수 없다!</b>' : '아직은 일러. <b>레벨 10</b>이 되면 다시 와. (지금 Lv.' + S.lv + ')') + '<br><span style="color:var(--dim)">다른 직업이 좋다면 다른 교관을 찾아가: ' + others + '</span>';
+      } else if (!mine) {
+        const my = MJ[JOBS[S.job].from || S.job];
+        msg = '너는 이미 다른 길을 걷고 있구나. 2차 전직은 네 스승 <b>' + my.ic + ' ' + my.n + '</b>에게 받아야 해. (' + my.where + ')';
+      } else if (j.t === 1) { opts = Object.keys(JOBS).filter((k) => JOBS[k].from === S.job); can = S.lv >= 30; msg = S.lv >= 30 ? '많이 강해졌구나. 이제 <b>2차 전직</b>을 고를 때다!' : '2차 전직은 <b>레벨 30</b>부터야. 계속 단련해! (지금 Lv.' + S.lv + ')'; }
+      else msg = '이제 내가 가르칠 건 없어. 남은 건 너 자신과의 싸움뿐이다.';
+      h = head(M.ic + ' ' + M.short + ' ' + M.n, M.quote, msg + '<br>현재 직업: <b>' + j.n + '</b>');
       if (opts.length) {
         h += '<div class="opts">' + opts.map((k) => {
           const o = JOBS[k];
@@ -1906,9 +1989,9 @@
       else { mctx.fillStyle = m.state === 'chase' || m.state === 'attack' ? '#ff3b3b' : m.lv > S.lv + 4 ? '#c040ff' : '#ff9a3b'; mctx.beginPath(); mctx.arc(x, z, 3.5, 0, 7); mctx.fill(); }
     }
     for (const n of NPCS) {
-      if (n.hidden && !S.foundJob) continue;
+      if (n.master && !found(n.master)) continue;
       const x = (n.x - P.x) * scale, z = (n.z - P.z) * scale;
-      if (n.hidden) { mctx.save(); mctx.translate(x, z); mctx.rotate(-camYaw); mctx.font = '20px sans-serif'; mctx.textAlign = 'center'; mctx.textBaseline = 'middle'; mctx.fillText('🎓', 0, 0); mctx.restore(); continue; }
+      if (n.master) { mctx.save(); mctx.translate(x, z); mctx.rotate(-camYaw); mctx.font = '20px sans-serif'; mctx.textAlign = 'center'; mctx.textBaseline = 'middle'; mctx.fillText(n.master.ic, 0, 0); mctx.restore(); continue; }
       mctx.fillStyle = '#ffd23f'; mctx.beginPath(); mctx.arc(x, z, 4, 0, 7); mctx.fill();
     }
     if (pet.m) { mctx.fillStyle = '#ff8fd0'; mctx.beginPath(); mctx.arc((pet.x - P.x) * scale, (pet.z - P.z) * scale, 3, 0, 7); mctx.fill(); }
@@ -1944,7 +2027,7 @@
       bctx.strokeText(BOSS[sp.boss].n + ' Lv.' + BOSS[sp.boss].lv, x, z + 28); bctx.fillText(BOSS[sp.boss].n + ' Lv.' + BOSS[sp.boss].lv, x, z + 28);
       bctx.fillStyle = '#7ff0ff';
     }
-    if (S.foundJob) { const jx = (JOBSPOT.x + W.HALF) * s, jz = (JOBSPOT.z + W.HALF) * s; bctx.font = '30px sans-serif'; bctx.fillText('🎓', jx, jz); bctx.font = 'bold 18px Jua, sans-serif'; bctx.fillStyle = '#e0c0ff'; bctx.strokeText('전직관 은신처', jx, jz + 26); bctx.fillText('전직관 은신처', jx, jz + 26); }
+    MASTERS.forEach((M) => { if (!found(M)) return; const jx = (M.spot.x + W.HALF) * s, jz = (M.spot.z + W.HALF) * s; bctx.font = '30px sans-serif'; bctx.fillText(M.ic, jx, jz); bctx.font = 'bold 18px Jua, sans-serif'; bctx.fillStyle = '#' + M.col.toString(16).padStart(6, '0'); bctx.strokeText(M.short, jx, jz + 26); bctx.fillText(M.short, jx, jz + 26); });
     const px = (P.x + W.HALF) * s, pz = (P.z + W.HALF) * s;
     bctx.save(); bctx.translate(px, pz); bctx.rotate(-P.yaw + Math.PI);
     bctx.fillStyle = '#fff'; bctx.strokeStyle = '#e0283b'; bctx.lineWidth = 3;
@@ -2069,7 +2152,7 @@
 
   let nearNpc = null;
   function interact() {
-    if (nearNpc && !P.dead) { openPanel(nearNpc.id); SND.play('buy'); }
+    if (nearNpc && !P.dead) { curMaster = nearNpc.master || null; openPanel(nearNpc.id); SND.play('buy'); }
   }
 
   /* ================= 플레이어 업데이트 ================= */
@@ -2155,14 +2238,15 @@
     // NPC
     nearNpc = null;
     for (const n of NPCS) if (Math.abs(n.x - P.x) < 5 && Math.abs(n.z - P.z) < 5 && Math.hypot(n.x - P.x, n.z - P.z) < 4) nearNpc = n;
-    if (!S.foundJob && Math.hypot(JOBSPOT.x - P.x, JOBSPOT.z - P.z) < 14) {
-      S.foundJob = true;
-      toast('🎉 숨겨진 전직관의 은신처를 찾았다!', '#c9a0ff');
-      zoneTitle('🔮 전직관의 은신처', '이제 지도에 표시돼요');
+    MASTERS.forEach((M) => {
+      if (found(M) || Math.hypot(M.spot.x - P.x, M.spot.z - P.z) > 14) return;
+      S.found[M.job] = true; S.foundJob = true;
+      toast('🎉 숨겨진 ' + M.short + ' ' + M.n + '을(를) 찾았다!', '#' + M.col.toString(16).padStart(6, '0'));
+      zoneTitle(M.ic + ' ' + M.short + '의 은신처', '이제 지도에 표시돼요');
       SND.play('job');
-      FX.pillar(JOBSPOT.x, JOBSPOT.y, JOBSPOT.z + 2.5, 0xc27bff, 1.5, 1.4, 20);
+      FX.pillar(M.spot.x, M.spot.y, M.spot.z + 2.5, M.col, 1.5, 1.4, 20);
       questCheck(); save();
-    }
+    });
     const pv = nearNpc && !panelOpen ? (isTouch ? '💬 ' : '[G] ') + nearNpc.n + ' 대화하기' : '';
     if (hudCache.prompt !== pv) { hudCache.prompt = pv; hud.prompt.textContent = pv; hud.prompt.classList.toggle('hide', !pv); }
     animPlayer(dt);
@@ -2182,7 +2266,7 @@
     let a0 = -sw * 0.6, a1 = sw * 0.6;
     if (P.ride && mountM) {
       G.animMount(mountM, time, Math.min(1, P.moving), dt);
-      H.root.position.y = mountM.seat + mountM.body.position.y;
+      H.root.position.y = mountM.seat + mountM.body.position.y - ((H.hip || 0.82) - 0.82);
       H.legs[0].rotation.x = H.legs[1].rotation.x = -1.35;
       H.legs[0].rotation.z = -0.5; H.legs[1].rotation.z = 0.5;
       H.body.position.y = 0;
@@ -2236,9 +2320,7 @@
     if (waterTex) { waterTex.offset.x = time * 0.012; waterTex.offset.y = time * 0.007; }
     windU.value = time;
     updateAmbient(dt, focus.x, focus.z);
-    if (JOBSPOT.fire) JOBSPOT.fire.intensity = 40 + Math.sin(time * 13) * 6 + Math.sin(time * 7.3) * 6;
-    if (Math.random() < 0.3 && Math.hypot(JOBSPOT.x - focus.x, JOBSPOT.z - focus.z) < 60) FX.spark(JOBSPOT.x + 2.2 + rand(-0.3, 0.3), JOBSPOT.y + 0.4, JOBSPOT.z + 1.2 + rand(-0.3, 0.3), Math.random() < 0.5 ? 0xff9a3d : 0xffd23f, 1, 1.2, 0.6, 0.7, { up: 2, g: 2 });
-    if (jobBeam) { const dd = Math.hypot(JOBSPOT.x - focus.x, JOBSPOT.z - focus.z); jobBeam.material.opacity = ((S.foundJob ? 0.12 : 0) + G.smooth(110, 50, dd) * 0.3 * (0.8 + Math.sin(time * 2) * 0.2)) * G.smooth(12, 32, dd); jobBeam.visible = jobBeam.material.opacity > 0.01; }
+    updateHideouts(focus);
     NPCS.forEach((n) => {
       if (n.show) n.show.forEach((pm, i) => G.animPet(pm, time + i * 1.7, false, dt));
       if (n.showM) G.animMount(n.showM, time, 0, dt);
@@ -2263,13 +2345,83 @@
       const p = npcPlates[i];
       let mark = '';
       if (n.id === 'chief' && questDone()) mark = '❗ ';
-      if (n.id === 'job' && ((S.job === 'novice' && S.lv >= 10) || (J().t === 1 && S.lv >= 30))) mark = '❗ ';
+      if (n.master && ((S.job === 'novice' && S.lv >= 10) || (J().t === 1 && S.lv >= 30 && S.job === n.master.job))) mark = '❗ ';
       const qd = questDef(S.quest);
       if ((n.id === 'pet' && qd.t === 'pet' && !questDone()) || (n.id === 'stable' && qd.t === 'mount' && !questDone())) mark = '❗ ';
       const t = mark + n.n;
       if (p.txt !== t) { p.txt = t; p.el.querySelector('.nt').textContent = t; }
-      placePlate(p, n.x, n.y + 3.2, n.z, n.hidden ? 30 : 50);
+      placePlate(p, n.x, n.y + 3.3, n.z, n.hidden ? 30 : 50);
     });
+  }
+
+  /* ================= 길 안내 화살표 ================= */
+  const guideEl = $('#guide');
+  const guide = (function () {
+    const sh = new T.Shape();
+    sh.moveTo(0, 0.95); sh.lineTo(0.62, 0.18); sh.lineTo(0.24, 0.18); sh.lineTo(0.24, -0.62); sh.lineTo(-0.24, -0.62); sh.lineTo(-0.24, 0.18); sh.lineTo(-0.62, 0.18); sh.closePath();
+    const geo = new T.ShapeGeometry(sh); geo.rotateX(-Math.PI / 2);
+    const col = G.C(0xffe14a).multiplyScalar(2.2); // 1보다 밝게 → 빛 번짐
+    const mat = new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, side: T.DoubleSide, fog: false });
+    const omat = new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.45, depthWrite: false, depthTest: false, side: T.DoubleSide, fog: false });
+    const g = new T.Group();
+    const o = new T.Mesh(geo, omat); o.scale.setScalar(1.22); o.position.y = -0.01; o.renderOrder = 998;
+    const a = new T.Mesh(geo, mat); a.renderOrder = 999;
+    g.add(o); g.add(a); g.visible = false; g.scale.setScalar(1.3);
+    scene.add(g);
+    // 목적지 위에 떠 있는 표식
+    const mk = new T.Mesh(new T.OctahedronGeometry(0.45, 0), new T.MeshBasicMaterial({ color: G.C(0xffe14a).multiplyScalar(2), fog: false }));
+    mk.scale.set(1, 1.6, 1); mk.visible = false;
+    scene.add(mk);
+    return { g, mat, mk };
+  })();
+  const npcById = (id) => NPCS.find((n) => n.id === id);
+  function nearest(list, f) { let b = null, bd = 1e9; for (const c of list) { if (f && !f(c)) continue; const d = Math.hypot(c.x - P.x, c.z - P.z); if (d < bd) { bd = d; b = c; } } return b; }
+  function masterTarget(M) { return found(M) ? { x: M.spot.x, z: M.spot.z + 2.5, label: M.ic + ' ' + M.short, mark: true } : { x: M.hint.x, z: M.hint.z, label: M.ic + ' ' + M.short + ' (이 근처 어딘가!)', vague: true }; }
+  function questTarget() {
+    const q = questDef(S.quest);
+    if (questDone()) { const c = npcById('chief'); return { x: c.x, z: c.z, label: '👑 촌장님께 보고', mark: true }; }
+    const lvCamp = () => nearest(camps, (c) => c.lv <= S.lv + 1 && c.lv >= S.lv - 6);
+    let c;
+    switch (q.t) {
+      case 'kill': c = nearest(camps, (k) => k.kind === q.kind); return c && { x: c.x, z: c.z, label: '⚔️ ' + MON[q.kind].n };
+      case 'pet': c = npcById('pet'); return { x: c.x, z: c.z, label: '🐾 펫 조련사', mark: true };
+      case 'mount': c = npcById('stable'); return { x: c.x, z: c.z, label: '🐴 마구간', mark: true };
+      case 'enh': c = npcById('smith'); return { x: c.x, z: c.z, label: '🔨 대장간', mark: true };
+      case 'lv': case 'any': c = lvCamp(); return c && { x: c.x, z: c.z, label: '⚔️ 사냥터 (Lv.' + c.lv + ')' };
+      case 'biome': c = nearest(camps, (k) => k.bi === q.b); return c && { x: c.x, z: c.z, label: '⚔️ ' + G.BIOMES[q.b].name };
+      case 'boss': c = G.BOSS_SPOTS.find((b) => b.boss === q.kind); return c && { x: c.x, z: c.z, label: '💀 ' + BOSS[q.kind].n };
+      case 'find': { const M = MASTERS.filter((m) => !found(m)).sort((a, b) => Math.hypot(a.hint.x - P.x, a.hint.z - P.z) - Math.hypot(b.hint.x - P.x, b.hint.z - P.z))[0]; return M ? masterTarget(M) : null; }
+      case 'job': {
+        if (q.n === 1 && S.lv < 10) { c = lvCamp(); return c && { x: c.x, z: c.z, label: '⚔️ Lv.10까지 사냥' }; }
+        if (q.n === 2 && S.lv < 30) { c = lvCamp(); return c && { x: c.x, z: c.z, label: '⚔️ Lv.30까지 사냥' }; }
+        if (J().t >= 1) return masterTarget(MJ[JOBS[S.job].from || S.job]);
+        const fs = MASTERS.filter(found);
+        const M = (fs.length ? fs : MASTERS).slice().sort((a, b) => Math.hypot(a.spot.x - P.x, a.spot.z - P.z) - Math.hypot(b.spot.x - P.x, b.spot.z - P.z))[0];
+        return masterTarget(M);
+      }
+    }
+    return null;
+  }
+  let guideT = 0, gTarget = null;
+  function updateGuide(dt) {
+    guideT -= dt;
+    if (guideT <= 0) { guideT = 0.5; gTarget = questTarget(); }
+    const t = gTarget;
+    let show = !!t && !panelOpen && !P.dead;
+    let d = 0;
+    if (t) { d = Math.hypot(t.x - P.x, t.z - P.z); if (d < (t.vague ? 20 : 5)) show = false; }
+    guide.g.visible = show;
+    guide.mk.visible = !!t && t.mark && d < 120 && d > 3;
+    if (guide.mk.visible) { guide.mk.position.set(t.x, G.groundAt(t.x, t.z) + 4.6 + Math.sin(time * 3) * 0.2, t.z); guide.mk.rotation.y = time * 2; }
+    const txt = t ? (t.vague && d < 20 ? '<i>📍</i> ' + t.label + ' — 불기둥을 찾아봐!' : '<i>📍</i> ' + t.label + ' · ' + Math.round(d) + 'm') : '';
+    if (hudCache.guide !== txt) { hudCache.guide = txt; guideEl.innerHTML = txt; guideEl.classList.toggle('hide', !txt); }
+    guideEl.classList.toggle('low', !$('#boss').classList.contains('hide'));
+    if (!show) return;
+    const dx = t.x - P.x, dz = t.z - P.z, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l;
+    const r = 2.5 + Math.sin(time * 5) * 0.25;
+    guide.g.position.set(P.x + ux * r, P.y + 0.35, P.z + uz * r);
+    guide.g.rotation.y = Math.atan2(-dx, -dz);
+    guide.mat.opacity = 0.75 + Math.sin(time * 5) * 0.2;
   }
 
   /* ================= 루프 ================= */
@@ -2291,6 +2443,7 @@
       updateShots(dt);
       updateCoins(dt);
       updateCamera(rdt);
+      updateGuide(dt);
       focusV.set(P.x, P.y, P.z);
       updateEnv(dt, focusV);
       updatePlates();
@@ -2356,7 +2509,7 @@
     applyGfx();
     // 지역 입자/불기둥 셰이더까지 미리 컴파일 (처음 들어갈 때 끊김 방지)
     AMB.forEach((a) => { a.pts.visible = true; });
-    if (jobBeam) jobBeam.visible = true;
+    MASTERS.forEach((M) => { M.beam.visible = true; });
     try { await renderer.compileAsync(scene, camera); } catch (e) { /* 그리면서 컴파일 */ }
     AMB.forEach((a) => { a.pts.visible = false; });
     $('#load').classList.add('hide');

@@ -15,7 +15,90 @@
   G.add = add;
 
   /* ================= 사람형 ================= */
+  /* 사람(플레이어/NPC): 8등신에 가까운 멋진 비율. 몬스터(고블린/해골/예티)는 예전 둥글둥글한 비율 그대로 */
   G.makeHumanoid = function (o) {
+    o = o || {};
+    if (o.chibi) return makeChibi(o);
+    const root = new T.Group(), body = new T.Group();
+    root.add(body);
+    const M = {
+      skin: mat(o.skin || 0xf6d2ae, { flatShading: false, roughness: 0.6 }), shirt: mat(o.shirt || 0x4f7bff), pants: mat(o.pants || 0x3b3f6b),
+      hair: mat(o.hair || 0x5a3a22, { roughness: 0.7 }), shoe: mat(o.shoe || 0x2a2018, { roughness: 0.5 }), eye: mat(0x14161c, { roughness: 0.25 }), belt: mat(o.belt || 0x4a3020, { roughness: 0.5 }),
+      trim: mat(o.trim || 0x2a2a34, { metalness: 0.4, roughness: 0.45 }),
+    };
+    const HIP = 1.05;
+    const legs = [], arms = [];
+    for (const s of [-1, 1]) {
+      const p = new T.Group(); p.position.set(0.14 * s, HIP, 0); body.add(p);
+      add(p, new T.CylinderGeometry(0.115, 0.085, 0.92, 8), M.pants, 0, -0.46, 0);
+      add(p, new T.CylinderGeometry(0.1, 0.1, 0.16, 8), M.shoe, 0, -0.84, 0);
+      add(p, new T.BoxGeometry(0.19, 0.12, 0.36), M.shoe, 0, -0.96, 0.06);
+      legs.push(p);
+    }
+    // 몸통: 어깨가 넓고 허리가 잘록한 역삼각형
+    const torso = add(body, new T.CylinderGeometry(0.34, 0.24, 0.82, 10), M.shirt, 0, 1.49, 0);
+    torso.scale.z = 0.72;
+    // 옷깃(V넥)과 가슴 장식띠
+    const sc = M.shirt.color.clone().multiplyScalar(0.62);
+    const dm = mat(0, { color: sc });
+    add(body, new T.CylinderGeometry(0.2, 0.25, 0.1, 10), dm, 0, 1.88, 0).scale.z = 0.78;
+    add(body, new T.BoxGeometry(0.07, 0.62, 0.05), M.trim, 0.1, 1.5, 0.2, 0, 0, 0.5);
+    add(body, new T.CylinderGeometry(0.26, 0.26, 0.1, 10), M.belt, 0, 1.1, 0).scale.z = 0.78;
+    add(body, new T.BoxGeometry(0.1, 0.09, 0.04), mat(0xd9b45a, { metalness: 0.8, roughness: 0.3 }), 0, 1.1, 0.2);
+    add(body, new T.CylinderGeometry(0.085, 0.1, 0.18, 8), M.skin, 0, 1.97, 0);
+    if (o.robe) { const r = add(body, new T.CylinderGeometry(0.27, 0.46, 0.95, 12, 1, true), mat(o.robe, { side: T.DoubleSide }), 0, 0.6, 0); r.scale.z = 0.82; }
+    for (const s of [-1, 1]) {
+      const p = new T.Group(); p.position.set(0.41 * s, 1.83, 0); body.add(p);
+      add(p, new T.SphereGeometry(0.13, 10, 8), o.pads ? mat(o.pads, { metalness: 0.6, roughness: 0.35 }) : M.shirt, 0, 0.02, 0).scale.set(1.15, 0.8, 1);
+      add(p, new T.CylinderGeometry(0.085, 0.07, 0.68, 8), M.shirt, 0, -0.36, 0);
+      add(p, new T.CylinderGeometry(0.078, 0.078, 0.1, 8), M.trim, 0, -0.62, 0);
+      add(p, new T.SphereGeometry(0.075, 8, 6), M.skin, 0, -0.73, 0);
+      const hand = new T.Group(); hand.position.set(0, -0.75, 0.02); p.add(hand);
+      p.hand = hand;
+      arms.push(p);
+    }
+    // 머리: 작고 갸름하게, 또렷한 눈썹과 날카로운 눈매
+    const HR = 0.27;
+    const head = new T.Group(); head.position.y = 2.24; body.add(head);
+    add(head, new T.SphereGeometry(HR, 20, 16), M.skin).scale.set(0.92, 1.1, 0.98);
+    add(head, new T.SphereGeometry(0.2, 14, 10), M.skin, 0, -0.12, 0.05).scale.set(0.95, 0.75, 0.95);
+    const white = mat(0xf4f1ea, { roughness: 0.4, flatShading: false });
+    const brow = mat(o.brow || o.hair || 0x2a1a10);
+    for (const s of [-1, 1]) {
+      add(head, new T.SphereGeometry(0.048, 10, 6), white, 0.095 * s, 0.03, 0.225).scale.set(1.25, 0.62, 0.5);
+      add(head, new T.SphereGeometry(0.03, 8, 6), o.eyeColor ? mat(o.eyeColor, { emissive: G.C(o.eyeColor), emissiveIntensity: 0.4 }) : M.eye, 0.095 * s, 0.03, 0.243).scale.set(1, 1.05, 0.5);
+      add(head, new T.BoxGeometry(0.12, 0.026, 0.03), brow, 0.1 * s, 0.1, 0.235, 0, 0, s * (o.kind ? -0.08 : -0.22));
+      add(head, new T.SphereGeometry(0.04, 6, 4), M.skin, 0.25 * s, 0.0, 0.0).scale.set(0.5, 1, 0.8);
+    }
+    add(head, new T.ConeGeometry(0.034, 0.1, 4), M.skin, 0, -0.04, 0.27, Math.PI / 2 - 0.25, Math.PI / 4, 0);
+    add(head, new T.BoxGeometry(0.09, 0.014, 0.02), mat(0x8a4a3a), 0, -0.135, 0.25);
+    if (o.beard) add(head, new T.SphereGeometry(0.21, 12, 10, 0, Math.PI * 2, Math.PI * 0.45, Math.PI * 0.55), mat(o.beard), 0, -0.07, 0.04).scale.set(0.95, 1.15, 0.95);
+    if (o.scar) add(head, new T.BoxGeometry(0.018, 0.13, 0.02), mat(0xb5655a), 0.12, 0.05, 0.24, 0, 0, 0.35);
+    // 머리카락
+    const hs = o.hairStyle || 'short';
+    if (o.hair !== null && hs !== 'bald') {
+      const hm = M.hair;
+      add(head, new T.SphereGeometry(HR + 0.025, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), hm, 0, 0.04, -0.02, -0.18).scale.set(0.95, 1.12, 1.02);
+      if (hs === 'spiky') {
+        for (let i = 0; i < 7; i++) { const a = -1.2 + i * 0.4; add(head, new T.ConeGeometry(0.07, 0.24, 5), hm, Math.sin(a) * 0.17, 0.26 - Math.abs(a) * 0.04, Math.cos(a) * 0.1 - 0.02, -0.5 + Math.cos(a) * 0.1, 0, -a * 0.7); }
+        add(head, new T.ConeGeometry(0.06, 0.2, 5), hm, 0.08, 0.15, 0.2, 1.1, 0, -0.5);
+      } else if (hs === 'long') {
+        add(head, new T.CylinderGeometry(0.23, 0.17, 0.55, 12, 1, true, Math.PI * 0.75, Math.PI * 1.5), mat(o.hair, { side: T.DoubleSide }), 0, -0.2, -0.03).scale.z = 0.85;
+      } else if (hs === 'pony') {
+        add(head, new T.ConeGeometry(0.09, 0.55, 8), hm, 0, -0.05, -0.32, -2.6);
+      } else {
+        add(head, new T.BoxGeometry(0.3, 0.07, 0.1), hm, 0.03, 0.2, 0.2, -0.5, 0, -0.15);
+      }
+    }
+    const H = { root, body, legs, arms, head, M, cape: null, hip: HIP, capeY: 1.88, capeLen: 1.45, capeZ: -0.22, hatK: 0.66 };
+    if (o.hat) G.addHat(H, o.hat, o.hatColor);
+    if (o.cape) G.addCape(H, o.cape);
+    if (o.scale) root.scale.setScalar(o.scale);
+    return H;
+  };
+
+  // 예전(몬스터용) 둥근 비율
+  function makeChibi(o) {
     o = o || {};
     const root = new T.Group(), body = new T.Group();
     root.add(body);
@@ -51,11 +134,12 @@
     add(head, new T.TorusGeometry(0.07, 0.018, 6, 12, Math.PI), M.eye, 0, -0.14, 0.385, 0, 0, Math.PI);
     if (o.hair !== null) add(head, new T.SphereGeometry(0.445, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), new T.MeshStandardMaterial({ color: M.hair.color, roughness: 0.8 }), 0, 0.03, -0.03, -0.15);
     const H = { root, body, legs, arms, head, M, cape: null };
+    H.hip = 0.82; H.capeY = 1.58; H.capeLen = 1.25; H.capeZ = -0.3; H.hatK = 1;
     if (o.hat) G.addHat(H, o.hat, o.hatColor);
     if (o.cape) G.addCape(H, o.cape);
     if (o.scale) root.scale.setScalar(o.scale);
     return H;
-  };
+  }
 
   G.addHat = function (H, kind, color) {
     const h = H.head;
@@ -63,6 +147,8 @@
     const g = new T.Group();
     h.add(g);
     H.hat = g;
+    g.scale.setScalar(H.hatK || 1);
+    if ((H.hatK || 1) < 1) g.position.y = 0.05;
     if (kind === 'wizard') {
       add(g, new T.CylinderGeometry(0.62, 0.62, 0.05, 20), mat(color || 0x3b2d8f), 0, 0.28, 0);
       const c = add(g, new T.ConeGeometry(0.4, 1.05, 14), mat(color || 0x3b2d8f), 0.05, 0.8, -0.05, -0.18, 0, -0.12);
@@ -88,9 +174,10 @@
   G.addCape = function (H, color) {
     if (H.cape) H.body.remove(H.cape);
     const piv = new T.Group();
-    piv.position.set(0, 1.58, -0.3);
-    const geo = new T.PlaneGeometry(0.9, 1.25, 1, 4);
-    geo.translate(0, -0.62, 0);
+    piv.position.set(0, H.capeY || 1.58, H.capeZ || -0.3);
+    const cl = H.capeLen || 1.25;
+    const geo = new T.PlaneGeometry(0.8, cl, 1, 4);
+    geo.translate(0, -cl / 2, 0);
     const c = add(piv, geo, new T.MeshStandardMaterial({ color: G.C(color), side: T.DoubleSide, roughness: 0.8 }));
     c.castShadow = true;
     piv.rotation.x = 0.15;
@@ -219,7 +306,7 @@
     return { root, body, legs: L, type: 'quad', h: 1.9 };
   };
   B.humanoid = (o) => {
-    const H = G.makeHumanoid(o);
+    const H = G.makeHumanoid(Object.assign({ chibi: true }, o));
     if (o.ears) for (const s of [-1, 1]) add(H.head, new T.ConeGeometry(0.12, 0.45, 4), H.M.skin, 0.45 * s, 0.05, 0, 0, 0, -s * 1.3);
     if (o.weapon) { const w = G.makeWeapon(o.weapon, 0); w.rotation.x = Math.PI / 2 * 0.85; H.arms[1].hand.add(w); }
     if (o.club) { const c = new T.Group(); add(c, new T.CylinderGeometry(0.14, 0.06, 1, 6), mat(0x6b4423), 0, 0.4, 0); c.rotation.x = 1.3; H.arms[1].hand.add(c); }

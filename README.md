@@ -87,6 +87,13 @@ The 3D RPG above rebuilt on the three.js WebGPU renderer (r187, loaded from jsde
   - safe-zone barrier
   - wind on instanced grass and trees
 - Region particles are GPU-driven. Thousands of fireflies, snowflakes, sand grains and pollen are positioned in the vertex shader from instance index and time, with no per-frame CPU updates.
+- Three job instructors, each hidden in a different place with its own camp and beam colour:
+  - ⚔️ warrior instructor 강철주먹 바위 사범, on the rocky hills toward the snowfield
+  - 🏹 archer instructor 바람눈 세린, at the forest edge
+  - 🔮 mage instructor 별빛 마녀 루나, by the southern lake
+- Each instructor teaches only their own class, and the second advancement is taken from your own instructor.
+- A neon guide arrow at your feet and a label at the top of the screen show the way to the current quest target (NPC, hunting ground, boss altar or instructor) with the distance. For hidden instructors it only points to the rough area.
+- People (player and NPCs) have taller, cooler proportions: small heads, eyebrows, nose, hair styles, shoulder pads, robes. Monsters keep their round, funny look.
 - Post-processing runs through `RenderPipeline`: an MSAA scene pass, a bloom node and a light vignette.
 - Files:
   - `js/boot.js`: loads three.webgpu.js, then the game scripts.
